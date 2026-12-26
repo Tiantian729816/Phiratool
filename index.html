@@ -1,0 +1,2464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f18">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PhiraTool">
+<meta name="application-name" content="PhiraTool">
+<meta name="format-detection" content="telephone=no">
+<meta name="color-scheme" content="dark">
+<title>PhiraTool</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css?v=4.4.0">
+</head>
+<body>
+<div id="splash">
+  <img id="splashArt" src="cover.png" alt="">
+  <div class="spText">
+    <div class="spTitle">PhiraTool</div>
+    <div class="spSub">Phira / Phigros 噪域编辑器</div>
+  </div>
+  <div class="spInfo">
+    <div class="spInfoTitle">使用前请阅读</div>
+    <div class="spInfoRow"><b>适配</b><span id="spDeviceText">Android 5.0 及以上，建议 WebView 90+；旧版 WebView 可能导致按钮无响应，请先更新「Android System WebView」。</span></div>
+    <div class="spInfoRow" id="spIosTip" style="display:none"><b>iPhone</b>用 Safari 打开后点底部「分享」→「添加到主屏幕」，之后从主屏幕打开可全屏离线使用；导出文件在「文件 / 下载」。</div>
+    <div class="spInfoRow"><b>使用</b>导入 .pez → 生成噪域/演出 → 导出 .pez。导出请用系统「另存为」；全程离线、零权限，数据只在本机处理。</div>
+    <div class="spInfoRow"><b>声明</b>本工具为非官方第三方制谱辅助工具，与 Phira / Phigros 官方无关；请在遵守原作版权和社区规则的前提下使用，因使用产生的后果由使用者自行承担。</div>
+    <div class="spInfoRow"><b>授权</b>代码采用 GNU General Public License v3.0（GPL-3.0）：可自由使用、修改与分发；分发修改版须按 GPL-3.0 提供完整对应源码并保留版权与许可声明。Phira / Phigros 相关皮肤、音效、名称等素材版权归原作者及官方所有，不随代码许可授权，仅供非商业同人使用。</div>
+  </div>
+  <div class="spBottom">
+    <div class="spTap">点击屏幕开始</div>
+    <div class="spVer">v4.4.0</div>
+  </div>
+</div>
+
+<div id="app">
+  <header id="top">
+    <button id="btnMenu" class="iconBtn" aria-label="功能菜单" title="功能">☰</button>
+    <div class="titles">
+      <div class="t1" id="hName">Untitled</div>
+      <div class="t2" id="hSub">IN Lv.0 · 0 音符</div>
+    </div>
+    <button id="btnAiAssistant" class="btn primary sm aiTopBtn" aria-label="AI助手" title="AI 助手">AI助手</button>
+    <button id="btnPluginTop" class="btn ghost sm" aria-label="插件" title="插件">插件</button>
+    <button id="btnBqToggle" class="bqToggle" aria-label="收起快捷栏" title="收起快捷栏">快捷 ▾</button>
+    <button id="btnSettingsTop" class="iconBtn topIconBtn" aria-label="设置" title="设置中心">⚙</button>
+    <div id="beginnerBar" class="beginnerBar" aria-label="新手快捷栏">
+      <button id="pbAudio" class="bqBtn bqAudioHot" title="导入音乐（MP3 / OGG / WAV / M4A）并自动识别 BPM"><b>导入音乐</b><span>先选歌曲文件</span></button>
+      <button id="pbImport" class="bqBtn" title="导入已有谱面"><b>导入谱面</b><span>.pez / .zip</span></button>
+      <button id="pbInfo" class="bqBtn" title="编辑歌曲信息与 BPM"><b>谱面 / BPM</b><span>歌曲信息</span></button>
+      <button id="pbLine" class="bqBtn" title="调整判定线位置与角度"><b>判定线</b><span>位置 / 角度</span></button>
+      <button id="pbNote" class="bqBtn" title="编辑音符属性"><b>音符</b><span>Tap / Hold…</span></button>
+      <button id="pbText" class="bqBtn" title="字幕与关键帧"><b>文本</b><span>字幕 / 关键帧</span></button>
+      <button id="pbPreview" class="bqBtn" title="打开试玩检查手感"><b>试玩</b><span>检查手感</span></button>
+      <button id="pbSave" class="bqBtn" title="保存到草稿箱"><b>保存</b><span>存到草稿箱</span></button>
+      <button id="pbExport" class="bqBtn" title="打开导出页"><b>导出 .pez</b><span>去 Phira 玩</span></button>
+      <button id="pbMode" class="bqBtn bqMode" title="切换精简模式 / 完整模式"><b>精简模式</b><span>点此切换</span></button>
+      <button id="pbPure" class="bqBtn bqPure" title="进入纯净模式：隐藏界面，专心制谱"><b>纯净模式</b><span>只留画布</span></button>
+    </div>
+    <div id="bqEditHint" class="bqEditHint" hidden>
+      <span>快捷栏编辑：点一个快捷按钮即可删除</span>
+      <span class="bqEditActions">
+        <button id="bqEditReset" class="bqEditBtn" type="button">恢复默认</button>
+        <button id="bqEditDone" class="bqEditBtn primary" type="button">完成</button>
+      </span>
+    </div>
+  </header>
+  <div id="quickDrawer" class="quickDrawer" aria-hidden="true">
+    <div class="quickBg" data-close-quick="1"></div>
+    <div class="quickPanel">
+      <div class="quickHead"><span>功能菜单</span><button id="quickClose" class="quickClose" aria-label="关闭">✕</button></div>
+      <div class="quickSection">新手与常用</div>
+      <button id="btnTourTop" class="quickItem quickAccent"><b>新手教程 · 漫游式</b><span>跟着高亮一步步完成第一张谱</span></button>
+      <div class="quickGrid">
+        <button id="btnSaveDraft" class="quickItem"><b>保存草稿</b><span>保存当前谱面到草稿箱</span></button>
+        <button id="btnImportTop" class="quickItem"><b>导入谱面</b><span>.pez / .zip / .json / 工程</span></button>
+        <button id="btnExportTop" class="quickItem"><b>导出谱面</b><span>导出 .pez 等文件</span></button>
+        <button id="btnDraftsTop" class="quickItem"><b>草稿箱</b><span>打开草稿列表</span></button>
+        <button id="btnPureQuick" class="quickItem"><b>纯净模式 · 制谱</b><span>隐藏顶栏/底栏，只留画布和常用按键</span></button>
+        <button id="btnEditQuickBar" class="quickItem"><b>编辑快捷栏</b><span>点击删除不需要的快捷按钮，可恢复默认</span></button>
+      </div>
+      <div class="quickSection">编辑面板</div>
+      <div class="quickGrid">
+        <button id="btnQuickInfo" class="quickItem"><b>谱面 / BPM</b><span>歌曲信息、难度与视图</span></button>
+        <button id="btnQuickAudio" class="quickItem"><b>音频</b><span>导入音乐 / 曲绘 / 波形</span></button>
+        <button id="btnQuickLine" class="quickItem"><b>判定线</b><span>位置、角度与关键帧</span></button>
+        <button id="btnQuickNote" class="quickItem"><b>音符</b><span>Tap / Hold / Flick / Drag</span></button>
+        <button id="btnQuickText" class="quickItem"><b>文本</b><span>字幕与字号/显影关键帧</span></button>
+        <button id="btnSettingsQuick" class="quickItem"><b>设置中心</b><span>分类设置 + 全局搜索</span></button>
+      </div>
+    </div>
+  </div>
+  <div id="aiChoiceDrawer" class="quickDrawer" aria-hidden="true">
+    <div class="quickBg" data-close-ai="1"></div>
+    <div class="quickPanel">
+      <div class="quickHead"><span>AI 助手</span><button id="aiChoiceClose" class="quickClose" aria-label="关闭">✕</button></div>
+      <button id="aiChoiceChat" class="aiChoice"><b>1. AI 对话</b><span>写谱、改谱、体检修复、执行应用内操作</span></button>
+      <button id="aiChoicePlugin" class="aiChoice"><b>2. AI 做插件</b><span>对话生成插件并一键安装到本机</span></button>
+    </div>
+  </div>
+  <button id="topTab" class="drawerTab topTab" aria-label="展开顶部菜单">菜单</button>
+
+  <main id="stage">
+    <div id="liveRecBadge" class="liveRecBadge" title="点此退出实时录制"><i></i>实时录制中 · 点此停止</div>
+    <canvas id="view"></canvas>
+    <div id="hud">
+      <span id="hudBeat">拍 0.00</span>
+      <span id="hudTime">0.000s</span>
+      <span id="hudBpm">120 BPM</span>
+      <button id="btnUndo" class="hudBtn" aria-label="撤销" title="撤销 (Ctrl+Z)">↶</button>
+      <button id="btnRedo" class="hudBtn" aria-label="重做" title="重做 (Ctrl+Y)">↷</button>
+      <button id="btnPureMode" class="hudBtn hudPureBtn" aria-label="进入纯净模式" title="纯净模式：隐藏界面专心制谱 (P)">纯净</button>
+    </div>
+    <canvas id="noiseCv" class="noiseCv"></canvas>
+    <div id="areaCanvasBar" class="areaCanvasBar" aria-hidden="true">
+      <span>噪域增删已开：拖空白新建 · 双击噪域删除</span>
+      <button id="areaCanvasDelSel" type="button">删除选中噪域</button>
+      <button id="areaCanvasExitEdit" type="button">关闭</button>
+    </div>
+    <button id="fxToggle" class="noiseToggle fxToggle">着色器预览</button>
+    <button id="bigCloseTop" class="bigCloseTop">✕ 退出大窗</button>
+    <div id="bigBar" class="bigBar">
+      <button id="bigPlay" class="btn ghost sm">播放</button>
+      <input id="bigTime" type="range" min="0" max="30" step="0.01" value="0">
+      <span id="bigTimeTxt">0.00s</span>
+      <input id="bigVol" type="range" min="0" max="1" step="0.05" value="1" title="音量" style="max-width:70px">
+      <select id="bigSnap" title="网格吸附">
+        <option value="0">不吸附</option>
+        <option value="0.01">1%</option>
+        <option value="0.05" selected>5%</option>
+        <option value="0.10">10%</option>
+      </select>
+      <button id="bigClose" class="btn ghost sm">退出大窗</button>
+    </div>
+    <div id="hint">点画布放音符 · 单指拖动平移 · 双指缩放 · 按住音符拖动改位</div>
+  </main>
+
+  <div id="bottomDock">
+  <button id="dockHandle" class="dockHandle" aria-label="收起底部工具栏">▾ 收起工具栏</button>
+  <div id="noteBar" class="hidden">
+    <span class="nbLabel" id="nbInfo">音符</span>
+    <button class="nbBtn" data-act="edit">属性</button>
+    <button class="nbBtn danger" data-act="del">删除</button>
+    <button class="nbBtn" data-act="close">✕</button>
+  </div>
+
+  <div id="audioTrack" class="audioTrack hidden">
+    <div class="atHead"><span class="atTitle">音轨</span><span class="atName" id="atName">未导入音乐</span><button id="atClose" class="atClose" aria-label="关闭音轨">✕</button></div>
+    <canvas id="trackWave" class="trackWave"></canvas>
+    <div class="trackPlayerRow">
+      <span id="trackCur" class="seekTime">0:00</span>
+      <input id="trackSeek" class="seekRange" type="range" min="0" max="1" step="0.001" value="0" aria-label="音轨进度">
+      <span id="trackTotal" class="seekTime">0:00</span>
+    </div>
+  </div>
+  <section id="bar">
+    <button id="btnPlay" class="round" aria-label="播放">▶</button>
+    <div class="timebox"><b id="tCur">0.000</b><span id="tTotal">/ 0.000s</span></div>
+    <select id="snapSel" aria-label="吸附">
+      <option value="1">1/1</option>
+      <option value="2">1/2</option>
+      <option value="3">1/3</option>
+      <option value="4" selected>1/4</option>
+      <option value="6">1/6</option>
+      <option value="8">1/8</option>
+      <option value="12">1/12</option>
+      <option value="0">自由</option>
+    </select>
+    <select id="snapOnsetSel" aria-label="采音红线吸附" title="采音红线吸附：音符靠近红线时自动贴齐；可调只吸强音或强弱都吸">
+      <option value="strong">吸强红线</option>
+      <option value="all">吸强弱红线</option>
+      <option value="off">不吸红线</option>
+    </select>
+    <div class="zoomctl">
+      <button id="zOut">−</button>
+      <button id="zIn">+</button>
+    </div>
+  </section>
+
+  <div id="fakeBar" class="fakeBar hidden">假音符已开启：Tap / Hold / Flick / Drag 都会以假音符放置，不参与判定</div>
+  <div id="toolCats" class="toolCats"></div>
+  <section id="tools"></section>
+  </div>
+  <div id="seekRow" class="seekRow globalSeek">
+    <div id="quickNotes" class="quickNotes" aria-label="快速音符类型">
+      <button class="quickNote qn-tap" data-qnote="tap" aria-label="Tap 音符">Tap</button>
+      <button class="quickNote qn-hold" data-qnote="hold" aria-label="Hold 音符">Hold</button>
+      <button class="quickNote qn-flick" data-qnote="flick" aria-label="Flick 音符">Flick</button>
+      <button class="quickNote qn-drag" data-qnote="drag" aria-label="Drag 音符">Drag</button>
+    </div>
+    <button id="seekPlay" class="seekPlay" aria-label="播放 / 暂停">▶</button>
+    <span id="seekCur" class="seekTime">0:00</span>
+    <input id="seekRange" class="seekRange" type="range" min="0" max="1" step="0.001" value="0" aria-label="播放进度">
+    <span id="seekTotal" class="seekTime">0:00</span>
+  </div>
+  <div id="pureBar" class="pureBar" aria-label="纯净模式快捷工具栏">
+    <button class="pureTool pt-select" data-ptool="select" title="选择音符 (0)">选择</button>
+    <button class="pureTool pt-tap" data-ptool="tap" title="Tap 音符 (1)">Tap</button>
+    <button class="pureTool pt-hold" data-ptool="hold" title="Hold 音符 (2)">Hold</button>
+    <button class="pureTool pt-flick" data-ptool="flick" title="Flick 音符 (3)">Flick</button>
+    <button class="pureTool pt-drag" data-ptool="drag" title="Drag 音符 (4)">Drag</button>
+    <button class="pureTool pt-delete" data-ptool="delete" title="删除工具：点音符直接删除 (5)">删除</button>
+    <span class="pureSep" aria-hidden="true"></span>
+    <button id="pureUndo" class="pureIcon" type="button" title="撤销 (Ctrl+Z)">↶</button>
+    <button id="purePlay" class="pureIcon" type="button" title="播放 / 暂停 (空格)">▶</button>
+    <span class="pureSep" aria-hidden="true"></span>
+    <button id="pureLineBtn" class="pureTool pureEntry" type="button" title="打开判定线编辑面板">判定线</button>
+    <button id="pureAreaBtn" class="pureTool pureEntry" type="button" title="打开噪域编辑面板">噪域</button>
+    <button id="pureExitBar" class="pureExitBar" type="button" title="退出纯净模式 (Esc / P)">退出</button>
+  </div>
+  <button id="pureExit" class="pureExit" type="button" title="退出纯净模式 (Esc / P)">× 退出</button>
+  <button id="bottomTab" class="drawerTab bottomTab" aria-label="展开底部工具栏">工具</button>
+</div>
+
+<div id="appConfirm" class="appConfirm" aria-hidden="true">
+  <div class="appConfirmBg"></div>
+  <div class="appConfirmCard" role="dialog" aria-modal="true">
+    <div class="appConfirmTitle">PhiraTool</div>
+    <div class="appConfirmMsg" id="appConfirmMsg"></div>
+    <div class="appConfirmBtns">
+      <button id="appConfirmCancel">取消</button>
+      <button id="appConfirmOk" class="primary">确定</button>
+    </div>
+  </div>
+</div>
+
+<div id="lineDetailPage" class="lineDetailPage" aria-hidden="true">
+  <div class="lineDetailBg" data-line-detail-close="1"></div>
+  <div class="lineDetailCard">
+    <header class="lineDetailHead">
+      <b>判定线 · 详细模式</b>
+      <button id="lineDetailClose" class="lineDetailClose" aria-label="关闭详细模式">✕</button>
+    </header>
+    <div class="lineDetailTip">点一行切换当前判定线；平时只用上面的 1 / 2 / 3 / 4 快捷开关。</div>
+    <div id="lineDetailList" class="lineDetailList"></div>
+  </div>
+</div>
+
+<div id="draftsPage" class="draftsPage" aria-hidden="true">
+  <header class="draftsBar">
+    <div class="draftsTitle">草稿箱</div>
+    <div class="draftsActions">
+      <button id="draftSettings" class="draftsIcon" aria-label="设置">⚙</button>
+      <button id="draftNew" class="draftsAction">新建</button>
+      <button id="draftImport" class="draftsAction">导入</button>
+      <button id="draftsPlugin" class="draftsAction">插件</button>
+      <button id="draftsClose" class="draftsAction primary">返回主页</button>
+    </div>
+  </header>
+  <div class="draftsBody">
+    <div id="draftsList" class="draftsList"></div>
+    <div class="draftsHint"><span>点草稿直接打开 · 长按草稿可删除</span><button id="draftChangelog" class="draftsLogBtn">更新日志</button></div>
+  </div>
+</div>
+
+<div id="pluginPage" class="pluginPage" aria-hidden="true">
+  <header class="pluginBar">
+    <div class="pluginBarTitle">插件</div>
+    <div class="pluginBarActions">
+      <button id="pluginAiStudioTop" class="pluginBarBtn primary">AI 写插件</button>
+      <button id="pluginAiPromptTop" class="pluginBarBtn">AI 提示词</button>
+      <button id="pluginPageClose" class="pluginBarBtn">返回草稿箱</button>
+    </div>
+  </header>
+  <div class="pluginBody">
+    <div class="pluginWrap">
+
+      <section class="pluginCard pluginDrawer" id="pluginImportCard">
+        <button type="button" class="pluginCardHead" data-drawer-toggle aria-expanded="false" aria-controls="pluginImportBody">
+          <span class="pluginCardTitle">导入插件</span>
+          <span class="pluginDrawerArrow" aria-hidden="true">▸</span>
+        </button>
+        <div class="pluginCardBody" id="pluginImportBody">
+        <div class="pluginCardTip">支持独创 <b>PT 规则语法</b>（.pt / .pts / .ptl）、JavaScript（.js / .json / .txt）和插件包 .zip。插件保存在本机，离线可用；只导入你信任的插件。</div>
+        <div class="pluginBtnRow">
+          <button class="pluginBtn primary" id="pluginImport">导入插件文件</button>
+          <button class="pluginBtn" id="pluginEditorOpen">自己做插件</button>
+          <button class="pluginBtn" id="pluginReload">重载已启用</button>
+        </div>
+        <div class="pluginSupport">支持 .pt / .pts / .ptl / .js / .json / .txt / .zip，可多选</div>
+        <input id="pluginInput" type="file" accept=".pt,.pts,.ptl,.js,.json,.txt,.zip,application/javascript,application/json,text/plain,application/zip" multiple hidden>
+        <label class="pluginField"><span>粘贴插件名称</span><input id="pluginPasteName" type="text" placeholder="例如：鼓点加强 / 旋律改色" autocomplete="off"></label>
+        <textarea id="pluginPaste" class="pluginCode" rows="6" placeholder="把 PT 规则或 JS 插件粘贴到这里，例如：&#10;插件 自动署名&#10;当 音频载入&#10;  署名 你的名字&#10;结束"></textarea>
+        <button class="pluginBtn full" id="pluginPasteAdd">从粘贴内容创建插件</button>
+        <div class="pluginInfo" id="pluginInfo"></div>
+        <div id="pluginList" class="pluginList"></div>
+        </div>
+      </section>
+
+      <section class="pluginCard" id="pluginAiStudioCard">
+        <div class="pluginCardTitle">内置 AI · 对话式做插件</div>
+        <div class="pluginCardTip">填入自己的 API Key，直接告诉 AI 想做什么插件，生成后一键安装。支持 DeepSeek、通义千问、硅基流动、Kimi、智谱、OpenAI 或任意 OpenAI 兼容接口；Key 只保存在本机。</div>
+        <button class="pluginBtn primary full" id="pluginAiStudioBtn">打开内置 AI 写插件</button>
+      </section>
+
+      <section class="pluginCard" id="pluginAiCard">
+        <div class="pluginCardTitle">AI 提示词（.txt）</div>
+        <div class="pluginCardTip">完整提示词是 .txt 纯文本格式，可复制或导出为 <b>PhiraTool-AI提示词.txt</b> 发给任意 AI；AI 会按 PhiraTool 的 PT 规则语法或 JS API 写出可直接导入的插件（也可打包成 zip）。</div>
+        <div class="pluginBtnRow">
+          <button class="pluginBtn primary" id="pluginAiPromptBtn">打开 AI 提示词</button>
+          <button class="pluginBtn" id="pluginAiPromptSaveTop">导出 .txt</button>
+        </div>
+      </section>
+
+      <section class="pluginCard pluginDrawer" id="pluginPresetCard">
+        <button type="button" class="pluginCardHead" data-drawer-toggle aria-expanded="false" aria-controls="pluginPresetBody">
+          <span class="pluginCardTitle">内置插件库 · 一键安装</span>
+          <span class="pluginDrawerArrow" aria-hidden="true">▸</span>
+        </button>
+        <div class="pluginCardBody" id="pluginPresetBody">
+          <div class="pluginCardTip">点一下即可安装，安装后可在上方启用、停用、改配置或删除。</div>
+          <div class="pluginPresetGrid" id="pluginPresets"></div>
+        </div>
+      </section>
+
+      <section class="pluginCard" id="pluginRulesCard">
+        <div class="pluginCardTitle">插件规则 · 自己写插件</div>
+          <details class="fold">
+            <summary>PT 规则语法（独创中文语法，.pt / 粘贴即用）</summary>
+            <div class="foldBody">
+              <pre class="pluginDoc"># 以 # 开头是注释，每一行一条指令，用「结束」闭合块
+
+插件 我的插件                # 必填：插件名称
+编号 my-plugin               # 可选：英文/数字/短横线（不写会自动生成）
+版本 1.0.0
+作者 你的名字
+说明 这个插件做什么
+
+# 配置：会生成本插件卡片里的表单，代码里直接用名字读取
+配置 比例 数字 8 "比例（%）"
+配置 开关 开关 真 "是否启用"
+配置 前缀 文本 "" "名字前缀"
+配置 模式 选项 "标准|多|少" "模式"
+
+# 可用事件：音频载入 / 音符生成后 / 真音符生成后 / 假音符生成后 /
+#           判定线生成后 / 噪域生成后 / 着色器生成后 / 导出前
+当 音频载入
+  设 名称 = 替换(去扩展名(音频名), "_", " ")
+  如果 名称 != ""
+    改名 名称
+    提示 "已改名：" + 名称
+  结束
+结束
+
+当 真音符生成后
+  仅难度 IN, AT                # 只对 IN / AT 生效
+    改类型 Tap 黄键 每 3       # 每隔 3 个蓝键改成黄键
+    补黄键 每 6 偏移 2 比例 比例% 间隔 0.25
+    收边 88%                   # 横向落点收拢到 88%
+    镜像                       # 左右翻转
+    流速 乘 1.08               # 所有音符流速乘 1.08
+    长条 缩放 75%              # Hold 长度缩放
+    抽稀 保留 80%              # 只保留 80% 真音符
+    移除假音符                 # 删掉假音符
+  结束
+结束
+
+当 判定线生成后
+  判定线 换色 120 190 255   # RGB 0~255
+  判定线 亮度 92%            # 按比例缩放 alpha
+  判定线 隐藏美化            # 隐藏自动装饰线
+结束
+当 噪域生成后
+  噪域 移除装饰
+  # 噪域 清除
+结束
+当 着色器生成后
+  着色器 等级 3
+  # 着色器 移除 shockwave / 着色器 只留 glitch / 着色器 清除
+结束
+
+# 可用变量：难度 密度 源 谱面名 谱师 曲师 谱面等级 音频名 时长 数量，以及你的配置名
+# 可用函数：去扩展名() 去编号() 整理名() 替换() 包含() 长度() 取整() 夹取() 转文本()
+# 可用指令：设 / 如果...否则如果...否则...结束 / 仅难度...结束 / 改名 / 署名 / 提示 /
+#           改类型 / 补黄键 / 收边 / 镜像 / 流速 / 长条 缩放 / 抽稀 保留 / 移除假音符 /
+#           判定线 换色/亮度/隐藏美化 / 噪域 清除/移除装饰 / 着色器 清除/等级/移除/只留
+# 条件里可以用 == != > >= < <= && ||，真/假 也可以直接写</pre>
+            </div>
+          </details>
+          <details class="fold">
+            <summary>JavaScript API（高级玩家可选）</summary>
+            <div class="foldBody">
+              <pre class="pluginDoc">PhiraTool.registerPlugin({
+  id: 'my-plugin',            // 唯一标识（英文/数字/短横线）
+  name: '我的插件', version: '1.0.0', author: '你',
+  description: '插件说明',
+  config: [                    // 可选：自动生成本插件设置表单
+    { key: 'amount', label: '加强数量', type: 'number', default: 4 }
+  ],
+  hooks: {
+    // notes:after(notes, ctx) 生成完真/假音符后；返回新数组或原地修改
+    // lines:after(lines, ctx) 生成判定线后
+    // areas:after(areas, ctx) 生成噪域后
+    // fx:after(effects, ctx) 生成着色器后
+    // chart:beforeExport(rpe, ctx) 导出前，可改任意谱面字段
+    // audio:loaded(info) 导入音频后
+    'notes:after': function (notes, ctx) {
+      // ctx = { diff, dens, an, state, api }
+      return notes;
+    }
+  }
+});
+// 插件内可用 api.storage.get/set 存自己的配置，api.config(key) 读取本插件表单值
+// api.toast(msg) 提示；api.redraw() 刷新预览；api.state 直接读取当前谱面
+// api.getChart() 取当前谱面；api.renameChart(name) 自动改谱面名；api.refresh() 刷新界面
+// audio:loaded(info, ctx) 里 info.name 是音频文件名，可做「自动改名 / 自动署名」等插件
+// ==== 最高权限 v2.0：系统信息 / 系统设置 / 底层存储 / 应用动作 ====
+// api.system.info()  读取系统信息：app/platform/screen/runtime/audio/chart/editor
+// api.system.settings() / keys() / get(key) / set(key, value) / patch({...}) / reset()
+//   可设置：aiFeatures, noteSpeed, noteSize, perfRender, screenOrient, autoViewFit,
+//   anDiff, anDensity, evDensity, jlDens, fakePct, autoFlowSpeed, expFlowAuto,
+//   expFlowMode, anSpeedVar, anSpeedEase, anMelodyMode, anLooseMode, anEdgeMode,
+//   anAuxMode, anDecorSync, allAreasOn, allEventsOn, allShaderOn, simpleMode
+// api.system.storage.get/set/remove/keys/json/setJson(...)  底层本地存储（一键修复可还原）
+// api.app.redraw()/save()/toast()/openSheet(tab)/preview()；api.exec(action, params) 调用应用内动作
+// ==== CSS 与钩子（api.css / api.hook） ====
+// api.css.add(id, css) / add(selector, {属性:值}) / remove(id) / clear() / list() / rules({...})
+// api.css.vars({ accent:'#ffcc00' }) / api.css.var('--accent','#ffcc00')
+// api.css.style(selector, prop, value) / styles(selector, {属性:值})
+// api.hook(name, fn) / api.on / api.off / api.emit：动态注册/取消/触发钩子
+// 钩子：init、app:ready、notes:after、lines:after、areas:after、fx:after、
+//       chart:beforeExport、chart:changed、chart:saved、sheet:open、sheet:close、audio:loaded
+// 停用/重载插件或一键修复会自动移除插件 CSS 并还原样式变量与内联样式
+// 注意：ctx.an / api.analysis 在音乐未分析时可能为 null，读取 an.win 前先判空
+// 出现插件报错时可在「谱面 → 一键修复」停用插件、还原系统改动并重载代码</pre>
+
+            </div>
+          </details>
+      </section>
+
+      <section class="pluginCard">
+        <div class="pluginCardTitle">皮肤包</div>
+        <div class="pluginCardTip">导入外部皮肤包（.zip），包内放 <b>click.png / hold.png / flick.png / drag.png</b>，可放在任意子目录；只影响编辑器预览，不写入导出谱面。</div>
+        <div class="pluginBtnRow skinBtnRow">
+          <button class="pluginBtn primary" id="pickSkin">导入皮肤包</button>
+          <button class="pluginBtn" id="openSkinMaker">制作皮肤</button>
+          <button class="pluginBtn" id="resetSkin">恢复内置皮肤</button>
+        </div>
+        <div class="skinInfo" id="skinInfo">当前：内置官皮</div>
+        <div class="pluginCardTip small">单包图片合计建议 4MB 内；插件不会获得文件权限。</div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<div id="pluginCodePage" class="pluginCodePage" aria-hidden="true">
+  <button id="pcPureExit" class="pcPureExit" type="button" title="退出纯净模式">退出纯净</button>
+  <header class="pcBar">
+    <div class="pcTitle"><span class="pcTitleMark"></span>自己做插件 <span class="pcLangBadge" id="pcLangBadge">PT 规则</span></div>
+    <div class="pcBarActions">
+      <button id="pcTplBtn" class="pluginBarBtn">示例</button>
+      <button id="pcGuideBtn" class="pluginBarBtn" title="当前语法的新手教程">新手教程</button>
+      <button id="pcCheckBtn" class="pluginBarBtn">检查</button>
+      <button id="pcInstallBtn" class="pluginBarBtn primary">安装插件</button>
+      <button id="pcPureBtn" class="pluginBarBtn" title="仅保留编程面板与报错抽屉">纯净模式</button>
+      <button id="pcClose" class="pluginBarBtn">返回</button>
+    </div>
+  </header>
+  <div class="pcLangRow">
+    <div class="pcLangChips" id="pcLangChips">
+      <button data-lang="pt" class="on">PT 规则语法</button>
+      <button data-lang="js">JavaScript</button>
+    </div>
+    <div class="pcToolActions">
+      <button id="pcDetailBtn" class="pcToolBtn pcDetailBtn on" type="button" aria-pressed="true" title="开关代码行内与报错列表的详细原因">详细报错 开</button>
+      <button id="pcFormatBtn" class="pcToolBtn" type="button" title="整理缩进">整理</button>
+      <button id="pcCopyBtn" class="pcToolBtn" type="button" title="复制代码">复制</button>
+      <button id="pcClearBtn" class="pcToolBtn danger" type="button" title="清空代码">清空</button>
+    </div>
+    <span class="pcHint">Tab 补全 · 输入自动预测 · 报错在行内红字显示</span>
+  </div>
+  <div class="pcSuggest" id="pcSuggest"></div>
+  <div class="pcQuick" id="pcQuick"><span class="pcQuickLabel">快捷语法</span><div class="pcQuickChips" id="pcQuickChips"></div></div>
+  <div class="pcEditorWrap" id="pcEditorWrap">
+    <div class="pcGutter"><div class="pcGutterInner" id="pcGutterInner"></div></div>
+    <div class="pcCodeBox" id="pcCodeBox">
+      <pre id="pcHighlight" class="pcHighlight" aria-hidden="true"><code id="pcHighlightInner"></code></pre>
+      <div id="pcErrBands"></div>
+      <textarea id="pcCode" class="pcCode" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" placeholder="在这里写插件代码…"></textarea>
+    </div>
+  </div>
+  <div class="pcStatus" id="pcStatus">就绪</div>
+  <section class="pcDrawer" id="pcDrawer">
+    <button class="pcDrawerHead" id="pcDrawerHead" aria-expanded="false">
+      <span class="pcDrawerTitle">检查与预览</span>
+      <span class="pcBadge" id="pcErrBadge">0</span>
+      <span class="pcDrawerToggle" id="pcDrawerToggle">展开 ▴</span>
+    </button>
+    <div class="pcDrawerTabs">
+      <button data-pctab="errors" class="on" id="pcTabErrors">报错 <b id="pcErrCount">0</b></button>
+      <button data-pctab="preview" id="pcTabPreview">预览</button>
+    </div>
+    <div class="pcDrawerBody" id="pcDrawerBody">
+      <div class="pcPane on" id="pcPaneErrors"></div>
+      <div class="pcPane" id="pcPanePreview"><pre id="pcPreview" class="pcPreview"></pre></div>
+    </div>
+  </section>
+  <section class="pcGuide" id="pcGuide" aria-hidden="true">
+    <header class="pcGuideHead">
+      <div class="pcGuideHeadMain"><div class="pcGuideTitle" id="pcGuideTitle">新手教程</div><div class="pcGuideSub" id="pcGuideSub">仅显示当前编辑语言</div></div>
+      <button id="pcGuideClose" class="pluginBarBtn" type="button">关闭</button>
+    </header>
+    <div class="pcGuideBody" id="pcGuideBody"></div>
+  </section>
+</div>
+
+<div id="settingsPage" class="settingsPage" aria-hidden="true">
+  <header class="settingsHead">
+    <div class="settingsHeadTitle"><span class="settingsGear">⚙</span> 设置中心</div>
+    <button id="settingsClose" class="pluginBarBtn" type="button">✕ 返回</button>
+  </header>
+  <div class="settingsSearchRow">
+    <input id="settingsSearch" type="search" autocomplete="off" spellcheck="false" placeholder="全局搜索设置，例如：流速、屏幕方向、AI、插件、采音、快照…">
+    <button id="settingsSearchClear" class="pluginBarBtn" type="button">清空</button>
+  </div>
+  <div class="settingsCats" id="settingsCats"></div>
+  <div class="settingsBody" id="settingsBody"></div>
+</div>
+
+<div id="aiStudioPage" class="aiStudioPage" aria-hidden="true">
+  <header class="aiStudioBar">
+    <div class="aiStudioTitle">AI 写插件</div>
+    <div class="aiStudioBarActions">
+      <button id="aiSearchToggle" class="pluginBarBtn">搜索</button>
+      <button id="aiStudioSettingsToggle" class="pluginBarBtn">API 设置</button>
+      <button id="aiStudioClear" class="pluginBarBtn">清空对话</button>
+      <button id="aiStudioClose" class="pluginBarBtn">返回插件</button>
+    </div>
+  </header>
+
+  <div class="aiSettings" id="aiSettingsPanel">
+    <div class="aiSettingsGrid">
+      <label class="aiField"><span>服务商</span>
+        <select id="aiProvider">
+          <option value="deepseek">DeepSeek</option>
+          <option value="qwen">通义千问（兼容模式）</option>
+          <option value="siliconflow">硅基流动</option>
+          <option value="moonshot">Kimi（Moonshot）</option>
+          <option value="zhipu">智谱 GLM</option>
+          <option value="openai">OpenAI</option>
+          <option value="custom">自定义（OpenAI 兼容）</option>
+        </select>
+      </label>
+      <label class="aiField"><span>模型</span>
+        <input id="aiModel" type="text" spellcheck="false" autocomplete="off" placeholder="deepseek-chat">
+      </label>
+      <label class="aiField aiFieldWide"><span>接口地址</span>
+        <input id="aiApiUrl" type="url" inputmode="url" spellcheck="false" autocomplete="off" placeholder="https://api.deepseek.com/v1/chat/completions">
+      </label>
+      <label class="aiField aiFieldWide"><span>API Key</span>
+        <div class="aiKeyWrap">
+          <input id="aiApiKey" type="text" class="aiKeyMasked" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="粘贴你的 API Key">
+          <button type="button" class="pluginMiniBtn aiKeyToggle" id="aiToggleKey" aria-pressed="false" aria-label="显示或隐藏 API Key">显示</button>
+        </div>
+      </label>
+    </div>
+    <div class="aiSettingsFoot">
+      <div class="aiSettingsStatus" id="aiConfigStatus">Key 只保存在本机本地存储，仅直接发送到上面填写的接口，不经过第三方服务器。</div>
+      <div class="aiSettingsBtns">
+        <button class="pluginMiniBtn" id="aiClearKey">清除 Key</button>
+        <button class="pluginMiniBtn" id="aiSaveConfig">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="aiSearchPanel collapsed" id="aiSearchPanel">
+    <div class="aiSearchRow">
+      <input id="aiSearchInput" type="search" placeholder="搜索想要的插件 / 功能，例如：补黄键、镜像、判定线换色" autocomplete="off" spellcheck="false">
+      <button id="aiSearchBtn" class="pluginBtn primary">搜索</button>
+      <button id="aiSearchClose" class="pluginMiniBtn">收起</button>
+    </div>
+    <div class="aiSearchHint" id="aiSearchHint">先找内置插件和已装插件，再联网搜索参考结果。</div>
+    <div class="aiSearchResults" id="aiSearchResults"></div>
+  </div>
+
+  <div class="aiChatWrap" id="aiChatWrap">
+    <div id="aiChatLog" class="aiChatLog"></div>
+  </div>
+
+  <div class="aiComposer">
+    <div class="aiQuickChips" id="aiQuickChips">
+      <button data-ai-prompt="做一个高难谱补黄键/旋律黄键插件">高难补黄键</button>
+      <button data-ai-prompt="做一个自动署名并加难度标记的插件">自动署名</button>
+      <button data-ai-prompt="做一个给判定线换配色/霓虹效果的插件">判定线配色</button>
+      <button data-ai-prompt="做一个清理假音符/去叠音的插件">清理假音符</button>
+    </div>
+    <div class="aiInputRow">
+      <textarea id="aiChatInput" rows="2" placeholder="告诉 AI 你想做什么插件，例如：做一个高难谱每隔几个音符补黄键的插件"></textarea>
+      <button type="button" id="aiExpandBtn" class="aiExpandBtn" aria-label="展开全屏输入" title="展开全屏输入">⤢</button>
+      <button id="aiSendBtn" class="pluginBtn primary">发送</button>
+    </div>
+  </div>
+</div>
+
+<div id="aiStudioFull" class="aiFullCompose" aria-hidden="true">
+  <header class="afcHead">
+    <div class="afcTitle">全屏输入 · AI 写插件</div>
+    <div class="afcActions">
+      <button id="aiFullPreviewToggle" class="pluginBarBtn" aria-pressed="true">预览：开</button>
+      <button id="aiFullSend" class="pluginBarBtn primary">发送</button>
+      <button id="aiFullClose" class="pluginBarBtn">收起</button>
+    </div>
+  </header>
+  <div class="afcBody">
+    <textarea id="aiFullInput" class="afcInput" spellcheck="false" placeholder="全屏输入：在这里打字，下方实时预览你要发送的内容…"></textarea>
+    <section class="afcPreview" id="aiFullPreviewWrap">
+      <div class="afcPreviewTitle" id="aiFullPreviewTitle">实时预览</div>
+      <pre id="aiFullPreview" class="afcPreviewBody"></pre>
+    </section>
+  </div>
+</div>
+
+<div id="aiAgentPage" class="aiStudioPage agentPage" aria-hidden="true">
+  <header class="aiStudioBar">
+    <div class="aiStudioTitle">AI 谱面助手</div>
+    <div class="aiStudioBarActions">
+      <button id="agSettingsToggle" class="pluginBarBtn">API 设置</button>
+      <button id="agClear" class="pluginBarBtn">清空对话</button>
+      <button id="agClose" class="pluginBarBtn">返回编辑器</button>
+    </div>
+  </header>
+
+  <div class="aiSettings collapsed" id="agSettingsPanel">
+    <div class="aiSettingsGrid">
+      <label class="aiField"><span>服务商</span>
+        <select id="agProvider">
+          <option value="deepseek">DeepSeek</option>
+          <option value="qwen">通义千问（兼容模式）</option>
+          <option value="siliconflow">硅基流动</option>
+          <option value="moonshot">Kimi（Moonshot）</option>
+          <option value="zhipu">智谱 GLM</option>
+          <option value="openai">OpenAI</option>
+          <option value="custom">自定义（OpenAI 兼容）</option>
+        </select>
+      </label>
+      <label class="aiField"><span>模型</span>
+        <input id="agModel" type="text" spellcheck="false" autocomplete="off" placeholder="deepseek-chat">
+      </label>
+      <label class="aiField aiFieldWide"><span>接口地址</span>
+        <input id="agApiUrl" type="url" inputmode="url" spellcheck="false" autocomplete="off" placeholder="https://api.deepseek.com/v1/chat/completions">
+      </label>
+      <label class="aiField aiFieldWide"><span>API Key</span>
+        <div class="aiKeyWrap">
+          <input id="agApiKey" type="text" class="aiKeyMasked" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="粘贴你的 API Key">
+          <button type="button" class="pluginMiniBtn aiKeyToggle" id="agToggleKey" aria-pressed="false" aria-label="显示或隐藏 API Key">显示</button>
+        </div>
+      </label>
+    </div>
+    <div class="aiSettingsFoot">
+      <div class="aiSettingsStatus" id="agConfigStatus">与 AI 写插件共用同一份本机 API 设置；Key 只保存在本机，仅直接发送到接口，不经过第三方服务器。</div>
+      <div class="aiSettingsBtns">
+        <button class="pluginMiniBtn" id="agClearKey">清除 Key</button>
+        <button class="pluginMiniBtn" id="agSaveConfig">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="aiChatWrap" id="agChatWrap">
+    <div id="agChatLog" class="aiChatLog"></div>
+  </div>
+
+  <div class="aiComposer">
+    <div class="aiQuickChips" id="agQuickChips">
+      <button data-ag-prompt="帮我按当前音乐写一张完整的 IN 难度谱面，自动生成音符、判定线、事件和噪域">一键写完整谱</button>
+      <button data-ag-prompt="写一首 120 BPM、约 16 小节的简单好玩谱面，带一点左右交替的音符">从零写谱</button>
+      <button data-ag-prompt="把我现在这张谱面改成高难 AT 密度并重新生成判定线">改成高难谱</button>
+      <button data-ag-prompt="帮我体检当前谱面，发现问题就自动修复，然后告诉我结果">体检并修复</button>
+      <button data-ag-prompt="删除当前谱面里的所有假音符，保持真音符不动">清除假音符</button>
+      <button data-ag-prompt="给当前判定线加一点左右对称的移动和显影事件">美化判定线</button>
+    </div>
+    <div class="aiInputRow">
+      <textarea id="agInput" rows="2" placeholder="让 AI 助手执行任何操作，例如：把谱面改成 140 BPM，帮我写一段 16 分音符交互"></textarea>
+      <button type="button" id="agExpandBtn" class="aiExpandBtn" aria-label="展开全屏输入" title="展开全屏输入">⤢</button>
+      <button id="agSend" class="pluginBtn primary">发送</button>
+    </div>
+  </div>
+</div>
+
+<div id="agFull" class="aiFullCompose" aria-hidden="true">
+  <header class="afcHead">
+    <div class="afcTitle">全屏输入 · AI 谱面助手</div>
+    <div class="afcActions">
+      <button id="agFullPreviewToggle" class="pluginBarBtn" aria-pressed="true">预览：开</button>
+      <button id="agFullSend" class="pluginBarBtn primary">发送</button>
+      <button id="agFullClose" class="pluginBarBtn">收起</button>
+    </div>
+  </header>
+  <div class="afcBody">
+    <textarea id="agFullInput" class="afcInput" spellcheck="false" placeholder="全屏输入：在这里打字，下方实时预览你要对 AI 助手说的话…"></textarea>
+    <section class="afcPreview" id="agFullPreviewWrap">
+      <div class="afcPreviewTitle" id="agFullPreviewTitle">实时预览</div>
+      <pre id="agFullPreview" class="afcPreviewBody"></pre>
+    </section>
+  </div>
+</div>
+
+<div id="sheet">
+  <div class="sheetBg" data-close="1"></div>
+  <div class="sheetPanel">
+    <div class="sheetHead">
+      <div class="tabs" id="tabs">
+        <button data-tab="info" class="on">谱面</button>
+        <button data-tab="line">判定线</button>
+        <button data-tab="note">音符</button>
+        <button data-tab="batch">批量</button>
+        <button data-tab="event">事件</button>
+        <button data-tab="template">模板</button>
+        <button data-tab="autonote">铺谱</button>
+        <button data-tab="area">噪域</button>
+        <button data-tab="shader">着色器</button>
+        <button data-tab="media">音频</button>
+        <button data-tab="text">文本</button>
+        <button data-tab="io">导出</button>
+        <button data-tab="tools">工具</button>
+      </div>
+      <button id="tabPick" class="tabPick" aria-expanded="false" aria-controls="tabs"><span id="tabPickLabel">谱面</span><b class="tabPickArrow">▾</b></button>
+      <button id="simpleToggle" class="simpleToggle" aria-pressed="false">精简</button>
+      <button id="sheetClose">✕</button>
+    </div>
+    <div class="sheetBody" id="sheetBody">
+
+      <div class="pane on" data-pane="info">
+        <div class="simpleGuide" id="simpleGuide">
+          <b>精简模式</b>：默认只保留新手最常用的功能，按「导入 → 音乐 → 谱面 → 判定线 → 音符 → 试玩 → 保存 → 导出」即可完成第一张谱。需要批量、事件、模板、铺谱、噪域、着色器、工具、AI 与插件时，点右上角「切到完整」。
+        </div>
+        <div class="simpleQuickHome" id="simpleQuickHome">
+          <div class="sqHead"><b>新手快捷开始</b><span>按顺序做，一步步完成第一张谱</span></div>
+          <button type="button" class="sqAudioCta" id="simpleAudioCta"><b>先导入音乐</b><span>点这里选 MP3 / OGG / WAV 文件，自动识别 BPM、画波形和采音红线</span></button>
+          <div class="sqGrid">
+            <button class="sqStep" data-simple-act="import"><i>1</i><b>导入已有谱</b><span>.pez / .zip / 工程文件</span></button>
+            <button class="sqStep" data-simple-act="audio"><i>2</i><b>导入音乐</b><span>音频与自动识别 BPM</span></button>
+            <button class="sqStep" data-simple-act="info"><i>3</i><b>填写谱面信息</b><span>曲名 / 曲师 / 难度 / BPM</span></button>
+            <button class="sqStep" data-simple-act="line"><i>4</i><b>调整判定线</b><span>位置 / 角度 / 数量</span></button>
+            <button class="sqStep" data-simple-act="note"><i>5</i><b>放置音符</b><span>Tap / Hold / Flick / Drag</span></button>
+            <button class="sqStep" data-simple-act="preview"><i>6</i><b>试玩检查</b><span>听节奏，看手感</span></button>
+            <button class="sqStep" data-simple-act="save"><i>7</i><b>保存草稿</b><span>随时保存制作进度</span></button>
+            <button class="sqStep" data-simple-act="export"><i>8</i><b>导出 .pez</b><span>发给 Phira 游玩</span></button>
+          </div>
+          <button class="btn primary sqTourBtn" id="simpleTourBtn">开始漫游式新手教程</button>
+        </div>
+        <div class="settingCard simple-advanced" id="cardViewGlobal">
+          <div class="settingTitle">音符显示 · 全局</div>
+          <div class="rangeRow">
+            <span class="rangeLabel">流速</span>
+            <input id="flowRange" type="range" min="1" max="30" step="0.5" value="10">
+            <input id="flowNum" class="rangeNum" type="number" min="1" max="30" step="0.5" value="10" inputmode="decimal">
+          </div>
+          <div class="rangeRow">
+            <span class="rangeLabel">大小</span>
+            <input id="noteSizeRange" type="range" min="0.6" max="2.5" step="0.05" value="1">
+            <input id="noteSizeNum" class="rangeNum" type="number" min="0.6" max="2.5" step="0.05" value="1" inputmode="decimal">
+          </div>
+          <div class="tip">流速 1–30，最小 0.5，控制全谱音符在预览中的快慢；大小 0.6–2.5 倍。拖动滑杆或直接输入数字，立即生效。</div>
+          <label class="overRow"><input type="checkbox" id="perfRender"> 轻量渲染：关闭音符和判定线阴影/泛光，低端机或音符多时更流畅</label>
+        </div>
+        <div class="settingCard simple-advanced" id="cardScreenOrient">
+          <div class="settingTitle">屏幕方向 · 所有玩家</div>
+          <div class="chips three" id="screenOrientChips">
+            <button data-v="auto" class="on">跟随系统（横竖屏都可用）</button>
+            <button data-v="landscape">横屏</button>
+            <button data-v="portrait">竖屏</button>
+          </div>
+          <div class="tip">默认跟随系统：横屏、竖屏都可以用；也可以手动固定横屏或竖屏。选择会自动记住。</div>
+        </div>
+        <div class="settingCard simple-advanced" id="cardAiSwitch">
+          <div class="settingTitle">AI 功能开关</div>
+          <div class="tip">不需要 AI 可以关闭。关闭后所有 AI 对话、AI 写插件、AI 提示词入口都会隐藏，不影响正常制谱和插件。</div>
+          <button class="btn ghost" id="btnAiFeatureToggle">AI 功能：开启（点击关闭）</button>
+        </div>
+        <div class="settingCard repairCard simple-advanced" id="cardRepair">
+          <div class="settingTitle">一键修复 · 安全恢复</div>
+          <div class="tip">修复并保存当前谱面；同时停用全部插件、还原插件改过的系统信息和运行时改动，并重载编辑器代码。谱面会保留，插件之后可手动重新启用。</div>
+          <button class="btn primary" id="btnOneClickRepair">一键修复（保存谱面 + 重置被改代码）</button>
+          <div class="tip" id="repairInfo">插件报错、闪退或谱面异常时点这里；修复前会自动保存当前谱面。</div>
+        </div>
+        <button class="btn primary" id="impFile2">导入已有谱面（.pez / .zip / .json / 工程）</button>
+        <div class="tip" id="impTip">导入后原谱原样保留，只会改写噪域；已带噪域的谱面也能接着改。</div>
+        <div class="settingCard simple-advanced">
+          <div class="settingTitle">支持作者</div>
+          <button class="btn primary" id="rewardBtn">赞赏作者</button>
+          <div class="tip">如果这个工具帮到了你，可以扫赞赏码支持作者；金额随意，多少都是心意。</div>
+        </div>
+        <button class="btn danger simple-advanced" id="resetAll">一键还原（回到全新状态）</button>
+        <div class="tip simple-advanced">清空当前谱面、噪域、音频和导入的原谱，恢复初始设置，且无法撤回。</div>
+        <label class="field">谱面名称<input id="mName" type="text" autocomplete="off"></label>
+        <div class="row2">
+          <label class="field">曲师<input id="mComposer" type="text" autocomplete="off"></label>
+          <label class="field">谱师<input id="mCharter" type="text" autocomplete="off"></label>
+        </div>
+        <div class="row2">
+          <label class="field">曲绘<input id="mIllust" type="text" autocomplete="off"></label>
+          <label class="field">难度标<input id="mLevel" type="text" autocomplete="off"></label>
+        </div>
+        <div class="row2">
+          <label class="field">难度值<input id="mDiff" type="number" step="0.1" inputmode="decimal"></label>
+          <label class="field">偏移 ms<input id="mOffset" type="number" inputmode="numeric"></label>
+        </div>
+        <button class="btn ghost offsetCalOpenBtn" id="openOffsetCal" type="button">偏移校准（试听节拍 / 自动算偏差）</button>
+        <label class="field">起始 BPM<input id="mBpm" type="number" step="0.01" inputmode="decimal"></label>
+        <button class="btn ghost" id="detectBpm">按音乐自动识别 BPM</button>
+        <div class="tip" id="bpmAutoInfo">导入音频后会自动识别；识别后按 200 BPM × 3.0 的基准自动换算流速。</div>
+        <div class="tip simple-advanced" id="musicBrainInfo">音乐理解：导入音频并识别后，本机会分析 27 类音乐关系、分段情感、高潮段、重复段与低潮段，并同步用于音符/假音符/判定线/噪域/着色器。</div>
+        <label class="field">游玩提示文字<input id="mTip" type="text" autocomplete="off" placeholder="Phira 里显示的 tip / 简介"></label>
+        <div class="row2 simple-advanced">
+          <button class="btn ghost" id="addBpm">在播放头新增 BPM</button>
+          <button class="btn ghost" id="delBpm">清除该处 BPM</button>
+        </div>
+        <div class="tip simple-advanced">BPM 列表：<span id="bpmListText"></span></div>
+        <div id="devEntry" class="devEntry simple-advanced" aria-label="版本信息">版本信息</div>
+        <div id="devPanel" class="devPanel hidden">
+          <div class="devTitle">开发者模式</div>
+          <div class="devSub">已解锁：1ms 超精细采音（正常模式 8ms）、运行日志、完整性检查、诊断导出、FPS 显示。源码已解冻，随当前 v4.4.0 更新；源码包只含网页与 Android 源码，不含签名密钥、证书和发布凭据。</div>
+          <button class="btn primary" id="devSource">下载源码 ZIP（当前 v4.4.0）</button>
+          <div class="tip" id="devInfo">源码包随版本解冻更新，只含网页与 Android 源码，不含签名密钥、证书、发布凭据和构建缓存；日志与诊断只保存在本机。</div>
+          <div class="btnRow">
+            <button class="btn ghost" id="devCheck">谱面完整性检查</button>
+            <button class="btn ghost" id="devDiagnostics">导出运行诊断 JSON</button>
+          </div>
+          <div class="btnRow">
+            <button class="btn ghost" id="devFpsToggle">FPS 显示：关</button>
+            <button class="btn ghost" id="devLogToggle">允许调用日志：关</button>
+            <button class="btn ghost" id="devLogView">查看日志</button>
+          </div>
+          <div class="btnRow">
+            <button class="btn ghost" id="devLogClear">清空日志</button>
+            <button class="btn danger" id="devClose">退出开发者模式</button>
+          </div>
+          <pre id="devDiagBox" class="devLogBox hidden"></pre>
+          <pre id="devLogBox" class="devLogBox hidden"></pre>
+        </div>
+      </div>
+
+      <div class="pane" data-pane="line">
+        <div class="linePickerHead">
+          <span class="fieldLabel">判定线</span>
+          <button class="btn ghost sm" id="lineDetailBtn">详细</button>
+        </div>
+        <div class="lineQuick" id="lineQuick" aria-label="判定线快捷开关"></div>
+        <select id="lineSel" class="hidden" aria-hidden="true"></select>
+        <div class="row2">
+          <button class="btn ghost" id="addLine">新增线</button>
+          <button class="btn ghost" id="delLine">删除线</button>
+        </div>
+        <div class="row2">
+          <label class="field">线名称<input id="lName" type="text" maxlength="24" placeholder="Line 1" autocomplete="off"></label>
+          <button class="btn ghost" id="dupLine" type="button">复制当前线</button>
+        </div>
+        <div class="optSecTitle">实时录制关键帧</div>
+        <button class="btn ghost liveRecBtn" id="liveRecToggle" type="button" aria-pressed="false">实时录制关键帧 · 关</button>
+        <div class="tip" id="liveRecTip">开启后播放音乐时可直接拖判定线/旋转，移动与旋转会按时间连续写入 X / Y / 角度关键帧；也会命中装饰判定线（需显示）及其上的假音符。</div>
+        <div class="liveRecInfo" id="liveRecInfo">尚未开始录制：开启后按播放，拖动线身写入 X/Y，拖旋转点（或先开“快捷旋转角度”）写入角度。</div>
+        <div class="optSecTitle">父子判定线</div>
+        <div class="field fatherField">父判定线（父子关系）
+          <button class="linePickBtn" id="lFatherOpen" type="button"><span id="lFatherOpenTxt">无（独立）</span><i>选择 ›</i></button>
+          <select id="lFather" class="hidden" aria-hidden="true"><option value="-1">无（独立）</option></select>
+        </div>
+        <div class="row2">
+          <button class="btn ghost" id="lFatherClear" type="button">解除父线（独立）</button>
+        </div>
+        <div class="tip">点上方卡片选择父判定线：显示编号、短名称、父链与子线数量；会成环的选项自动禁用。父子绑定写入 RPE/Phira 的 father 字段。</div>
+        <div class="optSecTitle">贴图 / 粒子装饰</div>
+        <div class="row2">
+          <label class="btn ghost" style="text-align:center;cursor:pointer;">选择图片 / 贴图<input id="imgPick" type="file" accept="image/*" hidden></label>
+          <button class="btn ghost" id="imgClear" type="button">清除贴图</button>
+        </div>
+        <div class="row2">
+          <label class="field">贴图大小<input id="imgScale" type="number" step="0.05" min="0.05" max="4" placeholder="0.6" inputmode="decimal"></label>
+          <button class="btn ghost" id="ptAdd" type="button">给当前线加粒子</button>
+        </div>
+        <div class="row2">
+          <button class="btn ghost" id="ptClear" type="button">清空全部粒子</button>
+        </div>
+        <div class="tip" id="imgInfo">贴图使用 RPE 判定线纹理（Texture + 图片文件）导出，可随判定线旋转/移动/缩放；粒子在编辑器预览，并写入 extra.json 的 PhiraTool 扩展字段（Phira 端是否渲染取决于客户端支持）。</div>
+        <button class="btn ghost strongLockBtn simple-advanced" id="lineStrongLock" aria-pressed="false">判定性强锁：关闭</button>
+        <div class="tip simple-advanced" id="lineStrongLockTip">开启后所有判定线会集中归中到默认位置（X=0 / Y=-320 / 角度 0°）并锁死；启用前会弹出警告，关闭可恢复原判定线。</div>
+        <div class="optSecTitle">位置、角度与流速</div>
+        <div class="grid2">
+          <label class="field">X<input id="lX" type="number" inputmode="decimal"></label>
+          <label class="field">Y<input id="lY" type="number" inputmode="decimal"></label>
+          <label class="field">角度<input id="lRot" type="number" inputmode="decimal"></label>
+          <label class="field">不透明度<input id="lAlpha" type="number" inputmode="numeric"></label>
+          <label class="field">流速<input id="lSpeed" type="number" step="0.1" inputmode="decimal"></label>
+          <label class="field">层级<input id="lZ" type="number" inputmode="numeric"></label>
+        </div>
+        <div class="lineFastEdit">
+          <div class="fineRow"><span class="fineLabel">X</span><input type="range" id="lXr" min="-675" max="675" step="1" value="0"><b class="fineVal" id="lXrV">0</b></div>
+          <div class="fineRow"><span class="fineLabel">Y</span><input type="range" id="lYr" min="-610" max="-55" step="1" value="-320"><b class="fineVal" id="lYrV">-320</b></div>
+          <div class="fineRow"><span class="fineLabel">角度</span><input type="range" id="lRr" min="-180" max="180" step="1" value="0"><b class="fineVal" id="lRrV">0</b></div>
+          <div class="fineRow"><span class="fineLabel">透明</span><input type="range" id="lAr" min="0" max="255" step="1" value="255"><b class="fineVal" id="lArV">255</b></div>
+          <div class="lineNudgeRow">
+            <button class="btn ghost" id="lRotM">角度 -5°</button>
+            <button class="btn ghost" id="lRotP">角度 +5°</button>
+            <button class="btn ghost" id="lReset">位置归位</button>
+          </div>
+          <div class="tip">左右拖动滑条即可调位置、角度，松手自动写入播放头关键帧；也可以在画布上直接拖判定线移动、拖线外侧圆点旋转（每 15° 自动轻微吸附）。</div>
+        </div>
+        <div class="grid2">
+          <label class="field">判定线颜色<input id="lColor" type="color" value="#ffffff"></label>
+          <label class="field">缩放X<input id="lSx" type="number" step="0.01" inputmode="decimal"></label>
+          <label class="field">缩放Y<input id="lSy" type="number" step="0.01" inputmode="decimal"></label>
+          <label class="field">缓动<select id="lEase">
+            <option value="1">线性</option>
+            <option value="2">缓入</option>
+            <option value="3">缓出</option>
+            <option value="4">缓入出</option>
+            <option value="5">回弹</option>
+          </select></label>
+        </div>
+        <label class="field">线上文字<input id="lText" type="text" autocomplete="off" placeholder="显示在判定线上的文字，留空则不显示"></label>
+        <div class="settingCard simple-advanced">
+          <div class="settingTitle">自动判定线 · 方位 / 难度 / 密度 / 构图 / 美化</div>
+          <div class="chipsLabel">判定线方位</div>
+        <div class="chips" id="jlPlaceChips">
+          <button data-v="0" class="on">自动</button>
+          <button data-v="1">下方</button>
+          <button data-v="2">左侧</button>
+          <button data-v="3">双主判定</button>
+        </div>
+        <label class="overRow"><input type="checkbox" id="lineColorSwitch"> 自动判定线变色（默认关闭，保持官方默认线色）</label>
+        <label class="overRow"><input type="checkbox" id="showDecorLines"> 显示装饰判定线（默认关闭；导出和 Phira 里仍保留，只是编辑器里不交叉）</label>
+        <div class="tip">关闭时导出不写颜色事件；只有打开这个开关，自动生成的演奏线/装饰线才会使用段落颜色。</div>
+        <div class="chipsLabel">自动判定线 · 难度</div>
+        <div class="chips" id="jlDiffChips">
+          <button data-v="1">轻量</button>
+          <button data-v="2">标准</button>
+          <button data-v="3" class="on">强化</button>
+          <button data-v="4">极限</button>
+        </div>
+        <label class="overRow"><input type="checkbox" id="jlFollowNotes" checked> 判定线难度跟随铺谱难度（与一键生成保持一致）</label>
+        <div class="chipsLabel">自动判定线 · 密度</div>
+        <div class="chips" id="jlDensChips">
+          <button data-v="1">稀疏</button>
+          <button data-v="2" class="on">常规</button>
+          <button data-v="3">密集</button>
+          <button data-v="4">炸裂</button>
+        </div>
+        <label class="overRow"><input type="checkbox" id="jlKfUnlimited" checked> 关键帧无上限（默认开启）：按音乐能量逐段加密关键帧；关闭后恢复旧版稀疏关键帧</label>
+        <label class="overRow"><input type="checkbox" id="jlLockLines"> 锁定判定线：生成和播放时判定线不再移动（只保留一条静态位置）</label>
+        <div class="chipsLabel">主判定线构图变化</div>
+        <div class="chips" id="jlLayoutChips">
+          <button data-v="0">稳重</button>
+          <button data-v="1" class="on">丰富</button>
+          <button data-v="2">大胆</button>
+        </div>
+        <div class="chipsLabel">美化判定线亮度</div>
+        <div class="chips" id="jlDecorBrightChips">
+          <button data-v="0">淡</button>
+          <button data-v="1">标准</button>
+          <button data-v="2" class="on">醒目</button>
+        </div>
+        <label class="overRow"><input type="checkbox" id="anLineSteady" checked> 判定线稳定常亮（默认开）：去掉自动透明度闪烁，只保留稀疏换色与慢速小摆动</label>
+        <div class="tip">构图：稳重=小幅倾斜；丰富=段落左右交替、高低错落；大胆=更大位移与倾角。美化线不限角度，按乐句最多 6 组、每组 2~5 条，错峰淡入、演一小段就淡出留白，不一次全出现。</div>
+        <div class="btnRow">
+          <button class="btn primary" id="jlGen">生成美化判定线</button>
+          <button class="btn ghost" id="jlMod">按密度 / 难度重排</button>
+        </div>
+        <div class="tip" id="jlInfo">主判定线按 20 种库存动作平滑走位（保留横/竖/90°交替与来回移动）；假音符和噪域全部调用本机库存；美化判定线为全角度图形组（全曲最多 6 组、每组 2~5 条、错峰淡入、喘息段 2~3 条）；同一谱面的所有可演奏判定线共用主判定线的同一姿态/位置（不再一上一下错层，音符归属清晰）；判定线颜色保持默认不变；只做视觉、不参与判定。</div>
+        </div>
+        <div class="settingCard simple-advanced" id="stockCard">
+          <div class="settingTitle">本机官方库存 · 离线保存 · 生成时调用</div>
+          <div class="tip" id="stockInfo">正在把官方特征库存写入本机…</div>
+          <div class="chipsLabel">主判定线库存（300000 套可选 · 稳定不抖动）</div>
+          <div class="row2">
+            <button class="btn ghost" id="mainLineNext" type="button">换一套主判定线（库存循环）</button>
+            <button class="btn primary" id="mainLineRandom" type="button">随机一套主判定线</button>
+          </div>
+          <div class="tip" id="mainLineStockInfo">当前：自动按歌曲选型，下一次生成时生效。</div>
+          <div class="tip">六类库存全部为离线内置：美化判定线图形组 300000 / 噪域 300000 / 事件 300000 / 假音符 300000 / 主判定线 300000 / RPEN 创意组合 300000（共 1800000 条）；单谱事件保底 10000 条。</div>
+        </div>
+        <div class="tip simple-advanced">判定线修改会写进“播放头所在拍”的关键帧。只有 1 个关键帧时就是静态位置；多打几个点就形成动画。</div>
+        <div class="row2 simple-advanced">
+          <button class="btn ghost" id="kfListBtn">查看关键帧</button>
+          <button class="btn ghost" id="kfClear">清空关键帧</button>
+        </div>
+        <div class="kflist simple-advanced" id="kfList"></div>
+      </div>
+
+      <div class="pane" data-pane="note">
+        <div class="chipsLabel">音轨数量（1–6，编辑自动吸附）</div>
+        <div class="chips" id="trackChips">
+          <button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button>
+          <button data-v="4">4</button><button data-v="5">5</button><button data-v="6" class="on">6</button>
+        </div>
+        <div class="chips" id="nTypes">
+          <button data-t="1">Tap</button>
+          <button data-t="2">Hold</button>
+          <button data-t="3">Flick</button>
+          <button data-t="4">Drag</button>
+        </div>
+        <div class="grid2">
+          <label class="field">拍<input id="nBeat" type="number" step="0.01" inputmode="decimal"></label>
+          <label class="field">X<input id="nX" type="number" step="1" inputmode="decimal"></label>
+          <label class="field">结束拍(Hold)<input id="nEnd" type="number" step="0.01" inputmode="decimal"></label>
+          <label class="field">流速<input id="nSpeed" type="number" step="0.1" inputmode="decimal"></label>
+          <label class="field">大小<input id="nSize" type="number" step="0.05" inputmode="decimal"></label>
+          <label class="field">Y 偏移<input id="nY" type="number" step="1" inputmode="decimal"></label>
+          <label class="field">不透明度<input id="nAlpha" type="number" inputmode="numeric"></label>
+          <label class="field">假音符<select id="nFake"><option value="0">否</option><option value="1">是</option></select></label>
+        </div>
+        <div class="rangeRow holdRow" id="nHoldRow" style="display:none">
+          <span class="rangeLabel">Hold 长度</span>
+          <input id="nHoldRange" type="range" min="0.25" max="16" step="0.25" value="1">
+          <b class="rangeNum" id="nHoldVal">1拍</b>
+        </div>
+        <div class="row2">
+          <button class="btn ghost" id="nDup">复制到播放头</button>
+          <button class="btn danger" id="nDel">删除音符</button>
+        </div>
+        <div class="settingCard">
+          <div class="settingTitle">曲线音符</div>
+          <div class="grid2">
+            <div class="field"><label>曲线形状</label><select id="rpenCurveStyle"></select></div>
+            <div class="field"><label>音符类型</label><select id="rpenCurveType"><option value="4">Drag</option><option value="1">Tap</option><option value="3">Flick</option></select></div>
+            <div class="field"><label>起点拍</label><input id="rpenCurveStart" type="number" step="0.25" value="0"></div>
+            <div class="field"><label>终点拍</label><input id="rpenCurveEnd" type="number" step="0.25" value="8"></div>
+            <div class="field"><label>音符数量</label><input id="rpenCurveCount" type="number" min="2" max="200" value="24"></div>
+            <div class="field"><label>X 幅度</label><input id="rpenCurveAmp" type="number" min="40" max="650" value="520"></div>
+          </div>
+          <button class="btn primary" id="rpenCurveApply" type="button">生成曲线音符</button>
+          <div class="tip" id="rpenCurveInfo">曲线音符使用当前判定线；只生成音符，不生成噪域。</div>
+        </div>
+
+        <div class="settingCard">
+          <div class="settingTitle">文字拼音符（拖键阵）</div>
+          <div class="tip">把文字栅格化成音符块，横向是 X、纵向是拍，在编辑画布和试玩中形成文字形状。只生成音符，不生成噪域。</div>
+          <div class="grid2">
+            <div class="field"><label>文字内容</label><input id="rpenNoteText" type="text" value="RPEN" maxlength="30"></div>
+            <div class="field"><label>音符类型</label><select id="rpenNoteType"><option value="4">Drag</option><option value="1">Tap</option><option value="3">Flick</option></select></div>
+            <div class="field"><label>起始拍</label><input id="rpenNoteStart" type="number" step="0.25" value="0"></div>
+            <div class="field"><label>纵向占拍</label><input id="rpenNoteBeats" type="number" step="0.25" value="4"></div>
+            <div class="field"><label>横向幅度</label><input id="rpenNoteWidth" type="number" min="200" max="1200" value="900"></div>
+            <div class="field"><label>精细度（长边格数）</label><input id="rpenNoteDetail" type="number" min="24" max="120" value="64"></div>
+            <div class="field"><label>最大音符数</label><input id="rpenNoteMax" type="number" min="10" max="300" value="120"></div>
+          </div>
+          <button class="btn primary" id="rpenNoteApply" type="button">文字 → 音符</button>
+          <div class="tip" id="rpenNoteInfo">手动点击才会生成；不会加入一键生成或自动铺谱。</div>
+        </div>
+      </div>
+
+      <div class="pane" data-pane="autonote">
+        <div class="subTabs" id="autoTabs">
+          <button data-sub="real" class="on">真音符</button>
+          <button data-sub="fake">假音符</button>
+          <button data-sub="all">一键生成</button>
+        </div>
+
+        <div class="subPane" data-sub="real">
+          <div class="settingCard">
+            <div class="settingTitle">① 难度 · 强度 · 判定线数量</div>
+            <div class="chipsLabel">难度</div>
+            <div class="chips" id="anDiffChips">
+              <button data-d="EZ">EZ</button>
+              <button data-d="HD">HD</button>
+              <button data-d="IN" class="on">IN</button>
+              <button data-d="AT">AT</button>
+            </div>
+            <div class="chipsLabel">强度（每个大档位 · 弱 / 中 / 强）</div>
+            <div class="chips" id="anSubChips">
+              <button data-s="0">弱</button>
+              <button data-s="1" class="on">中</button>
+              <button data-s="2">强</button>
+            </div>
+            <div class="chipsLabel">主判定线数</div>
+            <div class="chips" id="anPlaceChips">
+              <button data-v="0" class="on">自动</button>
+              <button data-v="1">单线</button>
+              <button data-v="2">双线互动</button>
+              <button data-v="3">三线互动</button>
+            </div>
+            <div class="tip">线数只影响可打主线：自动按难度给 1~4 条；主判定线会按段落交替改变位置与倾角，副线按当前布局做竖线 / 斜线 / 顶横，不再只有一条横线和交叉线。</div>
+          </div>
+
+          <div class="settingCard">
+            <div class="settingTitle">② 物量 · 落点 · 卡点</div>
+            <div class="chipsLabel">真音符密度（四档）</div>
+            <div class="chips" id="anDensChips">
+              <button data-v="1">稀疏</button>
+              <button data-v="2" class="on">常规</button>
+              <button data-v="3">密集</button>
+              <button data-v="4">炸裂</button>
+            </div>
+            <div class="rangeRow">
+              <span class="rangeLabel">密度倍率</span>
+              <input id="anDensRange" type="range" min="0.6" max="1.8" step="0.05" value="1">
+              <input id="anDensNum" class="rangeNum" type="number" min="0.6" max="1.8" step="0.05" value="1" inputmode="decimal">
+            </div>
+            <div class="tip" id="anCount">加载音频后显示估算物量</div>
+            <div class="chipsLabel">落点收边（避免音符卡屏幕极限）</div>
+            <div class="chips" id="anEdgeChips">
+              <button data-v="0">标准</button>
+              <button data-v="1" class="on">收紧</button>
+              <button data-v="2">居中</button>
+            </div>
+            <div class="chipsLabel">卡点宽松度（鼓点 / 人声 / 旋律都算）</div>
+            <div class="chips" id="anLooseChips">
+              <button data-v="0">严格</button>
+              <button data-v="1" class="on">标准</button>
+              <button data-v="2">宽松</button>
+            </div>
+            <div class="chipsLabel">旋律 / 人声黄键填充</div>
+            <div class="chips" id="anMelodyChips">
+              <button data-v="0">关</button>
+              <button data-v="1" class="on">标准</button>
+              <button data-v="2">多</button>
+            </div>
+            <div class="tip">只要求卡在鼓点、人声或主旋律上即可出键；旋律/人声上优先用黄键 Drag 连续滑过去，高难度物量更足也更好打。</div>
+          </div>
+
+          <div class="settingCard">
+            <div class="settingTitle">③ 音符分类 · 手法 · 判定线分工</div>
+            <div class="chipsLabel">音符类型占比</div>
+            <div class="chips" id="mixModeChips">
+              <button data-m="auto" class="on">系统自动</button>
+              <button data-m="manual">玩家调</button>
+            </div>
+            <div class="bandRow"><span>Tap 蓝键</span><input type="range" id="mixTap" min="0" max="100" step="1" value="44"><span id="mixTapVal">44%</span></div>
+            <div class="bandRow"><span>Drag 黄键</span><input type="range" id="mixDrag" min="0" max="100" step="1" value="40"><span id="mixDragVal">40%</span></div>
+            <div class="bandRow"><span>Hold 长条</span><input type="range" id="mixHold" min="0" max="100" step="1" value="9"><span id="mixHoldVal">9%</span></div>
+            <div class="bandRow"><span>Flick 红键</span><input type="range" id="mixFlick" min="0" max="100" step="1" value="7"><span id="mixFlickVal">7%</span></div>
+            <div class="tip" id="mixInfo">默认 Tap 44% / Drag 40% / Hold 9% / Flick 7%；生成时按段落、旋律与能量微调。</div>
+            <div class="chipsLabel">副线接键比例（哪些音符放到副判定线）</div>
+            <div class="chips" id="anAuxChips">
+              <button data-v="0">少</button>
+              <button data-v="1" class="on">标准</button>
+              <button data-v="2">多</button>
+            </div>
+            <div class="chipsLabel">手法库（自动按段落轮换全部真人手法）</div>
+            <div class="chips" id="anTechChips">
+              <button data-t="auto" class="on">自动全手法</button>
+              <button data-t="official">官方手法</button>
+              <button data-t="call">左右交互</button>
+              <button data-t="stairs">阶梯</button>
+              <button data-t="pendulum">钟摆</button>
+              <button data-t="jump">对跳</button>
+              <button data-t="trill">交互连打</button>
+              <button data-t="pulse">纵连</button>
+              <button data-t="zigzag">蛇形折返</button>
+              <button data-t="flow">蛇形流动</button>
+              <button data-t="center">居中小摆</button>
+            </div>
+            <label class="overRow" id="anSpeedVarRow"><input type="checkbox" id="anSpeedVar" checked> 局内变速（安静段慢、高潮段快，默认开启；可关闭）</label>
+            <label class="overRow" id="anSpeedEaseRow"><input type="checkbox" id="anSpeedEase" checked> 变速缓动（下一段前先缓一下再加速下落，默认开启；可关闭）</label>
+            <label class="overRow"><input type="checkbox" id="anDecorSync" checked> 生成真音符时同步补齐美化判定线（每段至少一对，默认开）</label>
+          </div>
+
+          <div class="settingCard">
+            <div class="settingTitle">④ 判定线事件（铺谱联动）</div>
+            <div class="eventOption">
+              <label class="eventOptionHead" id="anEventRow"><input type="checkbox" id="anEventMode" checked><span>铺谱时同步生成判定线事件</span></label>
+              <div class="eventOptionDesc">默认开启；只做稀疏换色与装饰线慢速小摆动，不再自动闪现透明度。关闭后只铺音符。</div>
+              <div class="chipsLabel">事件数量（四档）</div>
+              <div class="chips" id="anEvDensChips">
+                <button data-v="1">稀疏</button>
+                <button data-v="2" class="on">常规</button>
+                <button data-v="3">密集</button>
+                <button data-v="4">炸裂</button>
+              </div>
+              <div class="tip">事件密度会单独计入一键生成的难度系数；简单谱也能选“炸裂”做视觉。</div>
+            </div>
+            <div class="tip" id="anEventInfo">铺完音符后自动补事件；已经有的事件不覆盖，关闭后只铺音符。</div>
+          </div>
+
+          <div class="btnRow">
+            <button class="btn primary" id="anGen">生成真音符</button>
+            <button class="btn ghost" id="anGenReplace">清空后生成</button>
+          </div>
+          <div class="btnRow">
+            <button class="btn ghost" id="anUndo">撤销上次铺谱</button>
+          </div>
+          <div class="tip" id="anInfo">铺谱完成后会在这里显示卡点命中率（目标 ≥80%）、物量与音符类型统计。</div>
+        </div>
+
+        <div class="subPane" data-sub="fake" hidden>
+          <div class="tip">假音符按全谱真实音符数量计算占比，默认严格 1% 上限；假音符只作视觉干扰，不参与判定。</div>
+          <div class="chipsLabel">生成方式</div>
+          <div class="grid2">
+            <label class="field">占比 %<input id="fakePct" type="number" step="0.1" min="0" max="10" inputmode="decimal" value="1.0"></label>
+            <label class="field">解除 1% 上限<select id="fakeCap"><option value="1">否（严格 1%）</option><option value="0">是（最多 10%）</option></select></label>
+          </div>
+          <div class="chipsLabel">假音符模板（共 80 套 · 类似判定线模板库）</div>
+          <div class="row2">
+            <button class="btn primary" id="fakeTplPick" type="button">选择假音符模板</button>
+            <button class="btn ghost" id="fakeTplRandom" type="button">随机一套</button>
+          </div>
+          <div class="btnRow">
+            <button class="btn ghost" id="fakeTplClear" type="button">清除模板（自动跟随音乐）</button>
+          </div>
+          <div class="tip" id="fakeTplInfo">未选择模板：按官方库存 + 音乐能量自动生成；选择模板后，追加生成与一键生成都会按该模板编排。</div>
+          <div class="btnRow">
+            <button class="btn primary" id="fakeGen">追加生成假音符</button>
+            <button class="btn ghost" id="fakeGenReplace">清空旧假音符后重排</button>
+          </div>
+          <div class="btnRow">
+            <button class="btn ghost" id="fakeClean">清理超限假音符</button>
+            <button class="btn danger" id="fakeClear">清除全部假音符</button>
+          </div>
+          <div class="tip" id="fakeInfo">默认严格限制：假音符不超过全谱物量的 1%。</div>
+        </div>
+
+        <div class="subPane" data-sub="all" hidden>
+          <div class="settingCard">
+            <div class="settingTitle">① 一键生成范围</div>
+            <div class="tip">一键生成会沿用「真音符」页的难度、强度、密度、落点与旋律黄键设置，再叠加判定线、噪域、假音符；着色器默认关闭。判定线接近 90° 时会自动把音符收进屏幕可见宽度。</div>
+            <div class="tip" id="allBpmInfo">一键生成前会自动检查 BPM；发现偏差会按音乐校正，并把旧音符/噪域按时间同步换算，再开始铺谱。</div>
+          </div>
+
+          <div class="settingCard">
+            <div class="settingTitle">② 噪域与阻挡</div>
+            <div class="chipsLabel">噪域密度（四档）</div>
+            <div class="chips" id="allDensChips">
+              <button data-v="1">稀疏</button>
+              <button data-v="2" class="on">常规</button>
+              <button data-v="3">密集</button>
+              <button data-v="4">炸裂</button>
+            </div>
+            <div class="chipsLabel">噪域等级（四档）</div>
+            <div class="chips" id="allLvlChips">
+              <button data-v="1">1 级</button>
+              <button data-v="2" class="on">2 级</button>
+              <button data-v="3">3 级</button>
+              <button data-v="4">4 级</button>
+            </div>
+            <div class="chipsLabel">阻挡型噪域</div>
+            <label class="overRow" id="allBlockRow"><input type="checkbox" id="allBlockMode"> 开启阻挡型噪域：中段覆盖部分落点，仍留可打通道（可单独关闭）</label>
+            <div class="chips" id="allBlockChips">
+              <button data-v="1">阻挡 1 档</button>
+              <button data-v="2">2 档</button>
+              <button data-v="3">3 档</button>
+              <button data-v="4">4 档</button>
+            </div>
+            <label class="overRow" id="allNoteGapRow"><input type="checkbox" id="allNoteGap" checked> 按音符轨道留空：噪域避开音符列，不挡音符（可单独关闭）</label>
+            <div class="miniSwitchRow"><span class="miniSwitchLabel">一键生成时包含噪域</span><label class="miniSwitch"><input type="checkbox" id="allAreaMode" checked><span class="miniSwitchTrack"></span></label><span class="miniSwitchHint">关闭后只生成音符 + 判定线</span></div>
+          </div>
+
+          <div class="settingCard">
+            <div class="settingTitle">③ 判定线事件</div>
+            <div class="eventOption">
+              <label class="eventOptionHead" id="allEventRow"><input type="checkbox" id="allEventMode" checked><span>一键生成判定线事件</span></label>
+              <div class="eventOptionDesc">按难度、段落情感与已有密度生成；稳定常亮下只做稀疏换色和慢速小姿态，不再让判定线无故闪烁；可关闭。</div>
+              <div class="chipsLabel">事件密度（四档）</div>
+              <div class="chips" id="allEvDensChips">
+                <button data-v="1">稀疏</button>
+                <button data-v="2" class="on">常规</button>
+                <button data-v="3">密集</button>
+                <button data-v="4">炸裂</button>
+              </div>
+              <div class="tip">事件密度会计入难度系数，四档都有实际数量差。</div>
+            </div>
+            <div class="allTplBox">
+              <label class="overRow" id="allTplRow"><input type="checkbox" id="allTplUse" checked><span>一键生成时使用自选模板（替代自动随机事件）</span></label>
+              <div class="btnRow">
+                <button class="btn ghost" id="allTplPickBtn" type="button">选择模板（222 套可搜索）</button>
+                <button class="btn ghost" id="allTplClearBtn" type="button">清除选择</button>
+              </div>
+              <div class="tip" id="allTplInfo">未选择：一键生成按 20 大类 × 10 小类自动搭配事件。选择模板后，会按模板的判定线数量铺满全曲，判定线不足会自动新增。</div>
+            </div>
+            <div class="tip" id="allEventInfo">演奏线只做稀疏换色，不改变透明度；成对装饰线每段常驻，另有 5 条氛围线缓慢流动。</div>
+          </div>
+
+          <div class="settingCard">
+            <div class="settingTitle">④ 着色器（默认关闭）</div>
+            <label class="overRow" id="allShaderRow"><input type="checkbox" id="allShaderMode"> 一键生成着色器（即使开启也只做短触发，不会长时间盖住视野）</label>
+            <label class="overRow" id="allShaderOverloadRow"><input type="checkbox" id="allShaderOverload"> 超载模式：取消每曲触发次数上限（危险，谨慎开启）</label>
+            <div class="chipsLabel">着色器时长（四档）</div>
+            <div class="chips" id="allShaderSizeChips">
+              <button data-v="1">1 秒</button>
+              <button data-v="2" class="on">2 秒</button>
+              <button data-v="3">3 秒</button>
+              <button data-v="4">5 秒</button>
+            </div>
+            <div class="chipsLabel">着色器效果开关（可多选，由段落情感触发）</div>
+            <div class="chips" id="allShaderTypes">
+              <button data-v="chromatic">色差</button>
+              <button data-v="circleBlur">圆点模糊</button>
+              <button data-v="fisheye">鱼眼</button>
+              <button data-v="glitch">故障</button>
+              <button data-v="grayscale">灰度</button>
+              <button data-v="noise">噪点</button>
+              <button data-v="pixel">像素化</button>
+              <button data-v="radialBlur">放射模糊</button>
+              <button data-v="shockwave">冲击波</button>
+              <button data-v="vignette">暗角</button>
+            </div>
+          </div>
+
+          <div class="settingCard">
+            <div class="settingTitle">⑤ 导出流速 · 局内变速</div>
+            <div class="chipsLabel">一键流速（导出）</div>
+            <div class="chips" id="allSpeedChips">
+              <button data-v="1.0">×1.0</button>
+              <button data-v="3.0" class="on">×3.0</button>
+              <button data-v="5.0">×5.0</button>
+              <button data-v="8.0">×8.0</button>
+            </div>
+            <div class="rangeRow">
+              <span class="rangeLabel">摇杆自定义</span>
+              <input id="allSpeedRange" type="range" min="0.5" max="10" step="0.1" value="3.0">
+              <input id="allSpeedNum" class="rangeNum" type="number" min="0.5" max="10" step="0.1" value="3.0" inputmode="decimal">
+            </div>
+            <div class="tip" id="allSpeedInfo">导出音符速度 ×3.0；按音乐能量/鼓点/BPM 自动推荐，只加快下落，不改变音符生成数量。</div>
+            <label class="overRow" id="allSpeedVarRow"><input type="checkbox" id="allSpeedVar" checked> 局内变速：安静段慢、高潮段快（默认开启，可关闭；与「真音符」页共用）</label>
+            <label class="overRow" id="allSpeedEaseRow"><input type="checkbox" id="allSpeedEase" checked> 变速缓动：下一段前先缓一下再加速（默认开启，可关闭；与「真音符」页共用）</label>
+            <div class="tip" id="allSummary">当前：IN · 真音符常规 · 噪域常规 / 2 级 · 流速 ×3.0</div>
+          </div>
+
+          <div class="settingCard">
+            <div class="settingTitle">⑥ 出屏检测与生成</div>
+            <div class="chipsLabel">出屏检测（严判）</div>
+            <label class="overRow" id="allProtectRow"><input type="checkbox" id="allProtect" checked> 严判模式（默认开启，可关闭）：按实际画布检测，音符连续离开画布 1 秒自动删除，判定线旋转中也不豁免</label>
+            <div class="tip" id="allCanvasInfo">当前运行画布：检测中…</div>
+            <div class="btnRow">
+              <button class="btn ghost" id="allClean">全局检测并删除画布外音符（严判 1 秒）</button>
+            </div>
+            <div class="btnRow">
+              <button class="btn primary" id="allGen">一键生成音符 + 判定线 + 噪域 + 阻挡 + 假音符（噪域/着色器可选）</button>
+            </div>
+            <div class="tip" id="allInfo">按当前难度、真音符密度、噪域/阻挡/着色器设置依次生成，耗时取决于曲长。</div>
+          </div>
+        </div>
+        <div class="settingCard">
+          <div class="settingTitle">30 万套组合库 · 离线保存</div>
+          <div class="tip" id="rpenStockInfo">正在载入 RPEN 组合库…</div>
+          <div class="row2">
+            <button class="btn ghost" id="rpenStockNext" type="button">换一套（循环 300000）</button>
+            <button class="btn primary" id="rpenStockRandom" type="button">随机一套</button>
+          </div>
+          <div class="rpenTplInfo" id="rpenTplInfo"></div>
+        </div>
+
+        <div class="settingCard">
+          <div class="settingTitle">组合库一键生成（轨迹 + 曲线音符）</div>
+          <div class="tip">按当前组合库库存，一次生成判定线曲线轨迹和曲线音符，可一次撤销。文字拼音符和文字 / 图片噪域都不接入一键生成，也不接入自动铺谱，只在下面对应卡片手动生成。</div>
+          <div class="rpenChecks">
+            <label><input type="checkbox" id="rpenChkTraj" checked> 判定线轨迹</label>
+            <label><input type="checkbox" id="rpenChkCurve" checked> 曲线音符</label>
+            <label><input type="checkbox" id="rpenChkClear" checked> 清理轨迹范围旧关键帧</label>
+          </div>
+          <div class="grid2">
+            <div class="field"><label>起点拍</label><input id="rpenStartBeat" type="number" step="0.25" value="0"></div>
+            <div class="field"><label>结束拍（0=整曲）</label><input id="rpenEndBeat" type="number" step="0.25" value="16"></div>
+          </div>
+          <button class="btn primary" id="rpenOneClick" type="button">一键生成（轨迹 + 曲线音符）</button>
+          <div class="tip" id="rpenOneInfo">还没生成。</div>
+        </div>
+      </div>
+
+      <div class="pane" data-pane="area">
+        <label class="field">当前噪域<select id="areaSel"></select></label>
+        <div class="btnRow" style="margin:-2px 0 10px">
+          <button class="btn ghost" id="addArea">新增噪域</button>
+          <button class="btn danger" id="delArea">删除</button>
+        </div>
+        <label class="overRow areaCanvasEditRow" id="areaCanvasEditRow"><input type="checkbox" id="areaCanvasEdit"> <span>在主编辑谱面画布直接增删噪域（开关）</span></label>
+        <div class="tip" id="areaCanvasEditTip">开启后：主画布空白处按住拖动即可新建噪域；拖方块移动、四角缩放；双击噪域直接删除，或选中后点画布下方「删除选中噪域」。关闭恢复普通音符编辑。提示条在画布左下角。</div>
+        <div class="areaMoveQuick" id="areaMoveQuick">
+          <div class="amqHead"><b>噪域移动关键帧 · 时间 → 时间</b><span>纯净模式也会显示噪域框与移动路径</span></div>
+          <div class="grid2">
+            <label class="field">开始时间(s)<input id="amqT0" type="number" step="0.01" inputmode="decimal"></label>
+            <label class="field">结束时间(s)<input id="amqT1" type="number" step="0.01" inputmode="decimal"></label>
+            <label class="field">起点 X%<input id="amqX0" type="number" step="0.1" inputmode="decimal"></label>
+            <label class="field">起点 Y%<input id="amqY0" type="number" step="0.1" inputmode="decimal"></label>
+            <label class="field">终点 X%<input id="amqX1" type="number" step="0.1" inputmode="decimal"></label>
+            <label class="field">终点 Y%<input id="amqY1" type="number" step="0.1" inputmode="decimal"></label>
+          </div>
+          <div class="btnRow amqRow">
+            <button class="btn ghost" id="amqUsePlay0" type="button">开始=播放头</button>
+            <button class="btn ghost" id="amqUsePlay1" type="button">结束=播放头</button>
+            <button class="btn primary" id="amqApply" type="button">写入两帧移动</button>
+          </div>
+          <div class="tip">直接填写「从哪个时间、在什么位置」移动到「哪个时间、到什么位置」，写入后可在下方关键帧列表逐帧微调。</div>
+        </div>
+        <canvas id="areaCanvas" class="areaCanvas"></canvas>
+        <div class="tip">预览里拖动方块可移动，拖四角可改大小；坐标为渲染范围的 0~100%（左下为原点）。</div>
+
+        <details class="fold" open>
+          <summary>自动生成（音乐 · 音符 · 判定线）</summary>
+          <div class="foldBody">
+            <div class="chipsLabel">密度</div>
+            <div class="chips" id="densChips">
+              <button data-v="1">稀疏</button>
+              <button data-v="2">常规</button>
+              <button data-v="3">密集</button>
+              <button data-v="4">炸裂</button>
+            </div>
+            <div class="chipsLabel">风格</div>
+            <div class="chips" id="styleChips">
+              <button data-v="1">常规</button>
+              <button data-v="2">包裹（音符外全噪域）</button>
+            </div>
+            <div class="chipsLabel">依据</div>
+            <div class="chips" id="basisChips">
+              <button data-v="1">自动</button>
+              <button data-v="2">跟音符</button>
+              <button data-v="3">跟判定线</button>
+            </div>
+            <div class="chipsLabel">等级</div>
+            <div class="chips" id="lvlChips">
+              <button data-v="1">1 级</button>
+              <button data-v="2">2 级</button>
+              <button data-v="3">3 级</button>
+              <button data-v="4">4 级</button>
+            </div>
+            <label class="overRow" id="overRow"><input type="checkbox" id="overMode"> 超限模式：去掉数量上限（可能很卡，单独开关）</label>
+            <label class="overRow" id="hintRow"><input type="checkbox" id="areaHints"> 显示噪域提示（主编辑器里的蓝色噪域块/蓝带，可单独关闭）</label>
+            <label class="overRow" id="tlRow"><input type="checkbox" id="areaTimeline"> 时间轴显示噪域方框（蓝色=普通，青绿=镂空，橙色=阻挡，可拖动改位置/时长）</label>
+            <label class="overRow" id="areaKfRow"><input type="checkbox" id="areaKeyframes" checked> 噪域关键帧：生成会移动/缩放/旋转的噪域（单独开关，默认开）</label>
+            <label class="overRow" id="safeRow"><input type="checkbox" id="judgeSafe" checked> 判定保护：判定线下方留空（关掉可能盖住落点）</label>
+            <label class="overRow" id="noteGapRow"><input type="checkbox" id="noteGap" checked> 按音符轨道留空：噪域避开音符列，不挡音符（可单独关闭）</label>
+            <div class="bandRow" id="bandRow"><span>安全带宽度</span><input type="range" id="safeBand" min="10" max="60" step="2" value="34"><span id="safeBandVal">34%</span></div>
+            <div class="bandRow" id="timeShareRow"><span>噪域时间占比</span><input type="range" id="areaTimeShare" min="10" max="100" step="5" value="45"><span id="areaTimeShareVal">45%</span></div>
+            <div class="tip">只在这部分时间里生成噪域，其余时间保持空白；候选乐句按高潮程度优先选中。拖动后下一次「计算并放置噪域 / 一键生成」直接生效；低于 100% 时会替换已有噪域，保证占比之外干净。</div>
+            <div class="bandRow" id="coverRow"><span>噪域覆盖度</span><input type="range" id="areaCover" min="20" max="100" step="5" value="100"><span id="areaCoverVal">100%</span></div>
+            <label class="overRow" id="restRow"><input type="checkbox" id="areaRest" checked> 保留停歇段：留出干净空隙，只放少量长条（默认开）</label>
+            <label class="overRow" id="coverLimitRow"><input type="checkbox" id="areaCoverLimit" checked> 覆盖率上限：压低碎片与区块的覆盖密度（默认开）</label>
+            <label class="overRow" id="rateLimitRow"><input type="checkbox" id="areaRateLimit" checked> 每秒遭遇上限：限制噪域块数，留出可打空间（默认开）</label>
+            <label class="overRow" id="redDecorRow"><input type="checkbox" id="areaRedDecor" checked> 高潮红饰：只生成不挡音符的红色装饰噪域，时长随机，淡入淡出（默认开）</label>
+            <label class="overRow" id="blockRow"><input type="checkbox" id="blockMode"> 阻挡型噪域：中段覆盖部分落点，仍留可打通道</label>
+            <div class="chips" id="blockChips">
+              <button data-v="1">阻挡 1 档</button>
+              <button data-v="2">2 档</button>
+              <button data-v="3">3 档</button>
+              <button data-v="4">4 档</button>
+            </div>
+            <div class="btnRow">
+              <button class="btn primary" id="autoGen">计算并放置噪域</button>
+              <button class="btn ghost" id="undoGen" style="display:none">撤销上次生成</button>
+            </div>
+            <div class="tip" id="autoInfo">本机计算：按音乐能量与底鼓密度分句，安静段只给少量碎片，爆发段给更多小块同屏出现；全部是小块散布，不铺大面积。音符列自动避让，判定线下方固定留空，保证任何时刻都有可判定的落点；「包裹」是整屏铺红的娱乐模式。</div>
+          </div>
+        </details>
+
+        <details class="fold">
+          <summary>时间与形状（精确值）</summary>
+          <div class="foldBody">
+            <div class="grid2">
+              <label class="field">出现(s)<input id="aT0" type="number" step="0.01" inputmode="decimal"></label>
+              <label class="field">启用(s)<input id="aT1" type="number" step="0.01" inputmode="decimal"></label>
+              <label class="field">失效(s)<input id="aT2" type="number" step="0.01" inputmode="decimal"></label>
+              <label class="field">消失(s)<input id="aT3" type="number" step="0.01" inputmode="decimal"></label>
+            </div>
+            <div class="grid2">
+              <label class="field">减算区域<select id="aSub"><option value="0">否</option><option value="1">是</option></select></label>
+              <label class="field">时长(s)<input id="aDur" type="number" step="0.1" inputmode="decimal"></label>
+            </div>
+            <div class="grid2">
+              <label class="field">左 X%<input id="aX1" type="number" step="0.01" inputmode="decimal"></label>
+              <label class="field">下 Y%<input id="aY1" type="number" step="0.01" inputmode="decimal"></label>
+              <label class="field">右 X%<input id="aX2" type="number" step="0.01" inputmode="decimal"></label>
+              <label class="field">上 Y%<input id="aY2" type="number" step="0.01" inputmode="decimal"></label>
+            </div>
+          </div>
+        </details>
+
+        <details class="fold">
+          <summary>关键帧（移动 / 旋转 / 缩放）</summary>
+          <div class="foldBody">
+            <div class="kfHead">
+              <select id="kfType">
+                <option value="move">移动</option>
+                <option value="rotate">旋转</option>
+                <option value="scale">缩放</option>
+              </select>
+              <button class="btn ghost" id="kfAdd">在播放头加关键帧</button>
+            </div>
+            <div class="kfList" id="kfAreaList"></div>
+            <div class="tip">每帧可单独选缓动（0 线性 ~ 14 One）；预览虚线框按缓动推演位置。</div>
+          </div>
+        </details>
+
+        <div class="btnRow">
+          <button class="btn ghost" id="clearAreas">清空噪域</button>
+          <button class="btn danger" id="clearChart">清空谱面</button>
+        </div>
+        <div class="tip">清空谱面会同时清掉音符、判定线与噪域（导入的音乐保留）。</div>
+        <div class="settingCard">
+          <div class="settingTitle">文字 / 图片 → 噪域图案（手动工具）</div>
+          <div class="tip">噪域图案拟合：把文字或图片栅格化成块状噪域。只在你手动点击时生成，不接入一键生成，也不接入自动铺谱。</div>
+          <div class="grid2">
+            <div class="field"><label>文字内容</label><input id="rpenAreaText" type="text" value="RPEN" maxlength="30"></div>
+            <div class="field"><label>噪域浮现</label><select id="rpenAreaReveal"></select></div>
+            <div class="field"><label>精细度（长边格数）</label><input id="rpenAreaDetail" type="number" min="24" max="128" value="64"></div>
+            <div class="field"><label>每块存在时间（拍）</label><input id="rpenAreaLife" type="number" step="0.25" min="0.5" max="8" value="2"></div>
+            <div class="field"><label>出现起点拍</label><input id="rpenAreaStart" type="number" step="0.25" value="0"></div>
+            <div class="field"><label>全部出现所需拍</label><input id="rpenAreaSpan" type="number" step="0.25" min="0.5" value="2"></div>
+            <div class="field"><label>最大块数</label><input id="rpenAreaMax" type="number" min="10" max="300" value="120"></div>
+          </div>
+          <div class="row2">
+            <button class="btn ghost" id="rpenAreaTextApply" type="button">文字 → 噪域</button>
+            <button class="btn ghost" id="rpenAreaImgBtn" type="button">选择图片 → 噪域</button>
+          </div>
+          <input type="file" id="rpenAreaImgInput" accept="image/*" style="display:none">
+          <div class="tip" id="rpenAreaInfo">噪域生成后可用「噪域」面板继续调位置和存在时间。</div>
+        </div>
+      </div>
+
+
+      <div class="pane" data-pane="shader">
+        <div class="tip">着色器写入 extra.json 的 effects，由 Phira / prpr 全屏渲染。Phigros 官方客户端不读这个字段。</div>
+
+        <details class="fold" open>
+          <summary>自动放置（按音乐段落）</summary>
+          <div class="foldBody">
+            <div class="chipsLabel">效果等级</div>
+            <div class="chips" id="fxLvlChips">
+              <button data-v="1">1 级</button>
+              <button data-v="2">2 级</button>
+              <button data-v="3">3 级</button>
+              <button data-v="4">4 级</button>
+            </div>
+            <div class="chipsLabel">放置密度（决定数量，不影响强度）</div>
+            <div class="chips" id="fxDensChips">
+              <button data-v="1">稀疏</button>
+              <button data-v="2">常规</button>
+              <button data-v="3">密集</button>
+              <button data-v="4">炸裂</button>
+            </div>
+            <div class="chipsLabel">自动可选的类型（可多选）</div>
+            <div class="chips" id="fxAutoTypes">
+              <button data-v="chromatic">色差</button>
+              <button data-v="circleBlur">圆点模糊</button>
+              <button data-v="fisheye">鱼眼</button>
+              <button data-v="glitch">故障</button>
+              <button data-v="grayscale">灰度</button>
+              <button data-v="noise">噪点</button>
+              <button data-v="pixel">像素化</button>
+              <button data-v="radialBlur">放射模糊</button>
+              <button data-v="shockwave">冲击波</button>
+              <button data-v="vignette">暗角</button>
+            </div>
+            <label class="overRow"><input type="checkbox" id="fxOverload"> 超载模式：取消每曲 5% 音符占比和 6 次触发上限（谨慎开启）</label>
+            <label class="overRow"><input type="checkbox" id="fxGlobal"> 影响 UI（global，连击数/暂停键也会被效果覆盖）</label>
+            <div class="btnRow">
+              <button class="btn primary" id="fxAuto">自动生成着色器</button>
+              <button class="btn ghost" id="fxUndo">撤销上次自动</button>
+            </div>
+            <div class="tip" id="fxAutoInfo">按音频能量与底鼓密度分句；安静段偏灰度/暗角，爆发段偏故障/冲击波。</div>
+          </div>
+        </details>
+
+        <details class="fold" open>
+          <summary>手动放置</summary>
+          <div class="foldBody">
+            <label class="field">效果类型<select id="fxType">
+              <option value="chromatic">色差 chromatic</option>
+              <option value="circleBlur">圆点模糊 circleBlur</option>
+              <option value="fisheye">鱼眼 fisheye</option>
+              <option value="glitch">故障 glitch</option>
+              <option value="grayscale">灰度 grayscale</option>
+              <option value="noise">噪点 noise</option>
+              <option value="pixel">像素化 pixel</option>
+              <option value="radialBlur">放射模糊 radialBlur</option>
+              <option value="shockwave">冲击波 shockwave</option>
+              <option value="vignette">暗角 vignette</option>
+            </select></label>
+            <div class="chipsLabel">强度等级</div>
+            <div class="chips" id="fxManualLvl">
+              <button data-v="1">1 级</button>
+              <button data-v="2">2 级</button>
+              <button data-v="3">3 级</button>
+              <button data-v="4">4 级</button>
+            </div>
+            <div class="row2">
+              <label class="field">持续秒<input id="fxDur" type="number" min="0.2" step="0.1" value="3.0"></label>
+              <label class="field">起始秒<input id="fxStart" type="number" min="0" step="0.01" placeholder="播放头"></label>
+            </div>
+            <button class="btn primary" id="fxAdd">在播放头添加</button>
+          </div>
+        </details>
+
+        <div class="chipsLabel">已放置 <span id="fxCount">0</span> 个</div>
+        <div id="fxList" class="fxList"></div>
+        <button class="btn danger" id="fxClear">清空所有着色器</button>
+      </div>
+
+      <div class="pane" data-pane="media">
+        <div class="settingCard audioHero" id="audioHero">
+          <div class="settingTitle">歌曲音频</div>
+          <div class="tip audioHeroTip">就在这里导入歌曲：支持 MP3 / OGG / WAV / M4A / FLAC。内置转换器默认会把音乐自动转成 OGG，再识别 BPM、显示波形与红色采音线，并用于导出打包。也可从顶栏快捷栏「导入音乐」随时进来。</div>
+          <button class="btn primary bigAudioBtn" id="pickAudio">选择音频文件</button>
+          <div class="tip" id="audioInfo">未导入音乐</div>
+          <div class="oggConvBox">
+            <label class="oggAutoRow" for="oggAutoToggle"><input type="checkbox" id="oggAutoToggle" checked><span>内置转换器：导入音乐自动转成 OGG（默认开启）</span></label>
+            <button class="btn" id="convertOggBtn">把当前音乐转成 OGG</button>
+            <div class="tip" id="oggConvInfo">内置离线转换器已开启：导入音乐会离线自动转成 OGG（可随时关闭）</div>
+          </div>
+        </div>
+        <div class="chipsLabel simple-advanced">视频转音频</div>
+        <button class="btn primary simple-advanced" id="videoAudioBtn">选择视频并提取音频（离线原生解码）</button>
+        <div class="tip simple-advanced" id="videoAudioInfo">把 MP4 / MKV / WebM 里的音轨提取出来，默认会自动转成 OGG 并作为当前音乐。</div>
+        <button class="btn" id="pickImg">导入曲绘 / 背景图</button>
+        <div class="tip" id="imgInfo">未导入曲绘（导出时自动生成默认渐变图）</div>
+        <button class="btn simple-advanced" id="pickVideo">导入背景视频（MP4 / WebM）</button>
+        <div class="tip simple-advanced" id="videoInfo">未导入背景视频</div>
+        <label class="field simple-advanced">背景暗度<input id="bgDim" type="range" min="0" max="1" step="0.05" value="0.6"></label>
+        <label class="field simple-advanced">纯色背景<input id="bgColor" type="color" value="#0b1020"></label>
+        <canvas id="wave" class="wave"></canvas>
+        <div class="tip">波形用于对齐噪域时间点。</div>
+        <button class="btn ghost simple-advanced" id="clearMedia">清除已导入素材</button>
+      </div>
+
+      <div class="pane" data-pane="text">
+        <div class="settingCard">
+          <div class="settingTitle">文本 · 游玩字幕</div>
+          <div class="btnRow">
+            <button class="btn primary" id="textImport">导入文本 (.txt / .lrc)</button>
+            <button class="btn" id="textAdd">新建文本</button>
+            <button class="btn danger" id="textDel">删除选中</button>
+          </div>
+          <input id="textFile" type="file" accept=".txt,.lrc,.md,text/plain,text/*" hidden>
+          <div class="tip" id="textInfo">还没有文本。可导入 .txt 整段文本，或导入 .lrc 歌词按时间自动拆成逐句文本。</div>
+          <div id="textList" class="textList"></div>
+        </div>
+
+        <div class="settingCard" id="textEditorCard">
+          <div class="settingTitle">选中文本 · 内容与基础样式</div>
+          <div class="tip" id="textSelInfo">先在列表中选择一个文本，或点「新建文本」。</div>
+          <label class="field">文本内容<textarea id="textContent" rows="3" placeholder="输入的文本会显示在试玩 / 游玩画面里"></textarea></label>
+          <div class="row2">
+            <label class="field">开始秒<input id="textStart" type="number" min="0" step="0.01" value="0"></label>
+            <label class="field">结束秒<input id="textEnd" type="number" min="0" step="0.01" value="5"></label>
+          </div>
+          <div class="row2">
+            <label class="field">字号（1080p 基准）<input id="textSize" type="number" min="8" max="300" step="1" value="48"></label>
+            <label class="field">显影 / 不透明度（0~255）<input id="textAlpha" type="number" min="0" max="255" step="1" value="255"></label>
+          </div>
+          <div class="row2">
+            <label class="field">水平位置 X（0~100）<input id="textX" type="number" min="0" max="100" step="0.5" value="50"></label>
+            <label class="field">垂直位置 Y（0~100）<input id="textY" type="number" min="0" max="100" step="0.5" value="82"></label>
+          </div>
+          <div class="row2">
+            <label class="field">文字颜色<input id="textColor" type="color" value="#ffffff"></label>
+            <label class="field">对齐方式<select id="textAlign"><option value="center">居中</option><option value="left">左对齐</option><option value="right">右对齐</option></select></label>
+          </div>
+          <div class="btnRow">
+            <label class="textChk"><input id="textWeight" type="checkbox" checked> 粗体</label>
+            <label class="textChk"><input id="textBox" type="checkbox"> 半透明底框</label>
+          </div>
+          <button class="btn primary" id="textPreviewBtn">打开试玩预览</button>
+        </div>
+
+        <div class="settingCard">
+          <div class="settingTitle">关键帧（字号 / 显影 / 位置）</div>
+          <div class="tip">关键帧按秒生效：在时间点添加一帧，再改该帧的字号、显影（不透明度）、X/Y；相邻关键帧之间自动线性过渡。某属性一旦有关键帧，就以关键帧曲线为准（首帧前 / 末帧后保持端点值）；删掉关键帧后恢复使用基础样式。</div>
+          <div class="row2">
+            <label class="field">关键帧时间（秒）<input id="textKfTime" type="number" min="0" step="0.01" value="0"></label>
+            <div class="kfHead textKfHead"><button class="btn ghost" id="textKfUsePreview">取预览时间</button><button class="btn primary" id="textKfAdd">加关键帧</button></div>
+          </div>
+          <div class="kfList" id="textKfList"></div>
+        </div>
+      </div>
+
+      <div class="pane" data-pane="batch">
+        <div class="settingCard">
+          <div class="settingTitle">多选 / 框选</div>
+          <div class="btnRow">
+            <button class="btn primary" id="multiToggle">开启多选</button>
+            <button class="btn ghost" id="multiClear">清空选择</button>
+          </div>
+          <div class="tip" id="multiInfo">多选未开启：点音符只选中一个。开启后在画布点音符可加选/减选，空白处拖框可框选。</div>
+          <div class="btnRow">
+            <button class="btn ghost" id="multiAllLine">全选当前线</button>
+            <button class="btn ghost" id="multiAllChart">全选全谱</button>
+          </div>
+        </div>
+        <div class="settingCard">
+          <div class="settingTitle">批量改音符</div>
+          <div class="grid2">
+            <label class="field">拍位偏移<input id="bOffsetBeat" type="number" step="0.01" value="0" inputmode="decimal"></label>
+            <label class="field">X 偏移<input id="bOffsetX" type="number" step="1" value="0" inputmode="decimal"></label>
+            <label class="field">类型<select id="bType"><option value="">不改</option><option value="1">Tap</option><option value="2">Hold</option><option value="3">Flick</option><option value="4">Drag</option></select></label>
+            <label class="field">Hold 长度<input id="bHoldLen" type="number" step="0.05" placeholder="不改" inputmode="decimal"></label>
+            <label class="field">流速<input id="bSpeed" type="number" step="0.1" placeholder="不改" inputmode="decimal"></label>
+            <label class="field">大小<input id="bSize" type="number" step="0.05" placeholder="不改" inputmode="decimal"></label>
+            <label class="field">透明度<input id="bAlpha" type="number" step="1" placeholder="不改" inputmode="numeric"></label>
+            <label class="field">假音符<select id="bFake"><option value="">不改</option><option value="0">真</option><option value="1">假</option></select></label>
+          </div>
+          <div class="btnRow">
+            <button class="btn primary" id="bApply">应用到选中</button>
+            <button class="btn ghost" id="bMirror">镜像 X</button>
+          </div>
+          <div class="btnRow">
+            <button class="btn ghost" id="bCopy">复制到播放头</button>
+            <button class="btn danger" id="bDelete">删除选中</button>
+          </div>
+        </div>
+        <div class="settingCard">
+          <div class="settingTitle">按时间段 / 整谱批量操作</div>
+          <div class="tip">按拍位范围跨全部判定线选中音符；整谱镜像/反转会同时作用于音符和判定线关键帧（建议先保存草稿）。</div>
+          <div class="row2">
+            <label class="field">起始拍<input id="bRangeFrom" type="number" step="0.01" placeholder="0" inputmode="decimal"></label>
+            <label class="field">结束拍<input id="bRangeTo" type="number" step="0.01" placeholder="全曲" inputmode="decimal"></label>
+          </div>
+          <div class="btnRow">
+            <button class="btn primary" id="bSelectRange" type="button">选中范围内全部音符</button>
+            <button class="btn ghost" id="bSelectAllNotes" type="button">全选全谱音符</button>
+          </div>
+          <div class="btnRow">
+            <button class="btn ghost" id="bWholeMirror" type="button">整谱镜像 X</button>
+            <button class="btn ghost" id="bWholeReverse" type="button">整谱拍位反转</button>
+            <button class="btn ghost" id="bWholeScaleDown" type="button">全谱音符缩小 10%</button>
+            <button class="btn ghost" id="bWholeScaleUp" type="button">全谱音符放大 10%</button>
+          </div>
+        </div>
+        <div class="settingCard">
+          <div class="settingTitle">多判定线组变换</div>
+          <div class="tip">选中多条判定线后，按当前播放头批量加关键帧；适合整组移动、旋转、缩放和镜像。</div>
+          <div class="btnRow">
+            <button class="btn ghost" id="lgAll">全选线</button>
+            <button class="btn ghost" id="lgNone">清空线选择</button>
+          </div>
+          <div id="lgList" class="lgList"></div>
+          <div class="grid2">
+            <label class="field">组 X 偏移<input id="lgDx" type="number" step="1" value="0" inputmode="decimal"></label>
+            <label class="field">组 Y 偏移<input id="lgDy" type="number" step="1" value="0" inputmode="decimal"></label>
+            <label class="field">组旋转<input id="lgDr" type="number" step="1" value="0" inputmode="decimal"></label>
+            <label class="field">组缩放<input id="lgDs" type="number" step="0.01" value="1" inputmode="decimal"></label>
+          </div>
+          <div class="btnRow">
+            <button class="btn primary" id="lgApply">应用到选中线</button>
+            <button class="btn ghost" id="lgMirror">组镜像 X</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pane" data-pane="event">
+        <div class="settingCard">
+          <div class="settingTitle">判定线事件</div>
+          <div class="tip">点时间轴上的圆点或表格行选中关键帧；改拍位、数值、缓动，或勾选后批量偏移 / 缩放 / 复制粘贴到别的判定线。</div>
+          <div class="chips" id="evPropChips">
+            <button data-p="all" class="on">全部</button>
+            <button data-p="x">X</button>
+            <button data-p="y">Y</button>
+            <button data-p="rot">旋转</button>
+            <button data-p="alpha">透明</button>
+            <button data-p="speed">流速</button>
+            <button data-p="scaleX">缩放X</button>
+            <button data-p="scaleY">缩放Y</button>
+          </div>
+          <div class="btnRow evTopActions">
+            <button class="btn ghost" id="evRefresh">刷新</button>
+            <button class="btn ghost" id="evSelectAll">全选</button>
+            <button class="btn ghost" id="evAdd">播放头加事件</button>
+          </div>
+          <div class="btnRow evTopActions">
+            <button class="btn ghost" id="evAllLines" type="button" aria-pressed="false">多线总览 · 关</button>
+            <button class="btn ghost" id="evCopySel" type="button">复制选中事件</button>
+            <button class="btn ghost" id="evPaste" type="button">粘贴到当前线</button>
+          </div>
+          <div class="tip" id="evClipInfo">勾选事件后可复制并粘贴到任意判定线（按播放头对齐）；开启「多线总览」可同屏查看和批量编辑所有判定线事件。</div>
+          <div class="btnRow evTopActions">
+            <button class="btn primary" id="evTplPick" type="button">从模板库选择并直接放到播放头</button>
+          </div>
+          <div class="evTimelineWrap">
+            <div class="evTlBar">
+              <button class="btn ghost sm" id="evTlZoomOut" type="button" title="时间轴缩小">−</button>
+              <span class="evTlSpan" id="evTlSpanLabel">16 拍</span>
+              <button class="btn ghost sm" id="evTlZoomIn" type="button" title="时间轴放大">+</button>
+              <button class="btn ghost sm on" id="evTlFollow" type="button" aria-pressed="true" title="播放时跟随播放头">跟随 · 开</button>
+              <button class="btn ghost sm" id="evTlPlay" type="button" title="播放 / 暂停">▶</button>
+            </div>
+            <canvas id="evTimeline" height="108"></canvas>
+            <div class="tip">圆点=关键帧（按属性分颜色）；拖动圆点改拍位，点空白跳播放头，支持多线总览叠加显示。</div>
+          </div>
+          <div class="evHeadRow"><span>选</span><span>线</span><span>属性</span><span>拍位</span><span>数值</span><span>缓动</span><span></span></div>
+          <div id="evTable" class="evTable"></div>
+          <div class="grid2">
+            <label class="field">拍位偏移<input id="evOffsetBeat" type="number" step="0.01" value="0" inputmode="decimal"></label>
+            <label class="field">数值倍率<input id="evScale" type="number" step="0.01" value="1" inputmode="decimal"></label>
+          </div>
+          <div class="btnRow">
+            <button class="btn primary" id="evApply">批量应用</button>
+            <button class="btn ghost" id="evMirror">镜像 X</button>
+            <button class="btn danger" id="evDelete">删除选中</button>
+          </div>
+          <details class="evGenBox">
+            <summary>自动生成 / 快捷事件 / 手动添加事件</summary>
+            <div class="btnRow">
+              <button class="btn primary" id="evAuto">按音乐节拍生成丰富事件（20 大类 × 10 小类）</button>
+            </div>
+            <div class="chipsLabel">快捷事件（作用在当前判定线 · 播放头位置）</div>
+            <div class="chips" id="evQuickChips">
+              <button data-evq="rot90">旋转 90°</button>
+              <button data-evq="flash">闪现</button>
+              <button data-evq="speed">流速脉冲</button>
+              <button data-evq="scale">缩放脉冲</button>
+              <button data-evq="bounce">上下弹跳</button>
+              <button data-evq="sway">左右摆动</button>
+              <button data-evq="color">换色提亮</button>
+              <button data-evq="reset">归位回中</button>
+            </div>
+            <div class="chipsLabel">事件密度（四档，独立于音符难度）</div>
+            <div class="chips" id="evDensChips">
+              <button data-v="1">稀疏</button>
+              <button data-v="2" class="on">常规</button>
+              <button data-v="3">密集</button>
+              <button data-v="4">炸裂</button>
+            </div>
+            <div class="tip">简单谱面也可以选密集/炸裂，用更多事件做视觉美观；难度只控制动作幅度，不限制事件数量。预览左上角会实时提示当前演奏线闪烁/装饰线亮起数量。</div>
+            <div class="evQuick">
+              <select id="evNewProp" aria-label="事件属性">
+                <option value="x">X</option><option value="y">Y</option><option value="rot">旋转</option>
+                <option value="alpha">透明</option><option value="speed">流速</option>
+                <option value="scaleX">缩放X</option><option value="scaleY">缩放Y</option>
+              </select>
+              <input id="evNewBeat" type="number" step="0.01" placeholder="拍位" inputmode="decimal">
+              <input id="evNewVal" type="number" step="0.01" placeholder="数值" inputmode="decimal">
+              <select id="evNewEase" aria-label="缓动"></select>
+              <button class="btn primary" id="evNewAdd">手动添加</button>
+            </div>
+            <div class="tip" id="evAutoInfo">自动读取音乐拍点与能量：在最强拍上让演奏线柔和闪烁、装饰线成对同步呼吸；不推音符位置，音符不会抖。预览里判定线会标出 闪 提示，音符带 点/长/划/拖 类型角标（半径不同再加 小/大）；重复点击不会叠加旧事件。</div>
+          </details>
+        </div>
+        <div class="settingCard">
+          <div class="settingTitle">参数曲线轨迹</div>
+          <div class="tip">用参数方程生成判定线运动事件：32 种预设覆盖直线、圆、多边形、星形、心形、螺旋、利萨如、摆线等，也可改方程自定义；只写入当前判定线的 X / Y / 旋转关键帧，可撤销。</div>
+          <div class="grid2">
+            <div class="field"><label>轨迹预设</label><select id="rpenPreset"></select></div>
+            <div class="field"><label>旋转方式</label><select id="rpenRotMode">
+              <option value="fixed">固定 0°</option>
+              <option value="tangent">跟随切线</option>
+              <option value="tangentSpin">跟随切线 + 整圈旋转</option>
+              <option value="spin">固定方向 + 整圈旋转</option>
+            </select></div>
+          </div>
+          <div class="grid2" id="rpenParamWrap"></div>
+          <details class="rpenDetails"><summary>高级：曲线方程 / 采样 / 旋转圈数</summary>
+            <div class="grid2">
+              <div class="field"><label>X 表达式（参数 t）</label><input id="rpenExprX" type="text" spellcheck="false"></div>
+              <div class="field"><label>Y 表达式（参数 t）</label><input id="rpenExprY" type="text" spellcheck="false"></div>
+              <div class="field"><label>极坐标半径 R(θ)</label><input id="rpenExprR" type="text" spellcheck="false"></div>
+              <div class="field"><label>极坐标角度终值</label><input id="rpenThetaEnd" type="text" spellcheck="false"></div>
+            </div>
+            <div class="grid2">
+              <div class="field"><label>起点拍</label><input id="rpenTStart" type="number" step="0.25" value="0"></div>
+              <div class="field"><label>终点拍</label><input id="rpenTEnd" type="number" step="0.25" value="16"></div>
+              <div class="field"><label>X 幅度</label><input id="rpenAmpX" type="number" step="10" value="480"></div>
+              <div class="field"><label>Y 幅度</label><input id="rpenAmpY" type="number" step="10" value="280"></div>
+              <div class="field"><label>采样点数</label><input id="rpenSamples" type="number" min="4" max="257" value="49"></div>
+              <div class="field"><label>整圈旋转</label><input id="rpenSpins" type="number" step="0.5" value="0"></div>
+              <div class="field"><label><input type="checkbox" id="rpenCenter" checked> 轨迹自动居中</label></div>
+            </div>
+          </details>
+          <canvas id="rpenTrajCanvas" class="rpenTrajCanvas" height="150"></canvas>
+          <div class="tip" id="rpenTrajInfo">选择预设后实时预览。</div>
+          <button class="btn primary" id="rpenTrajApply" type="button">生成轨迹到当前判定线</button>
+        </div>
+      </div>
+
+      <div class="pane" data-pane="template">
+        <div class="settingCard">
+          <div class="settingTitle">曲线铺音符</div>
+          <div class="tip">沿一条弧线批量放音符：起点/终点用拍位和 X 定义，弯曲量控制弧度，数量控制密度。</div>
+          <div class="grid2">
+            <label class="field">起始拍<input id="cvBeat0" type="number" step="0.01" value="0" inputmode="decimal"></label>
+            <label class="field">结束拍<input id="cvBeat1" type="number" step="0.01" value="8" inputmode="decimal"></label>
+            <label class="field">起始 X<input id="cvX0" type="number" step="1" value="-400" inputmode="decimal"></label>
+            <label class="field">结束 X<input id="cvX1" type="number" step="1" value="400" inputmode="decimal"></label>
+            <label class="field">弯曲量<input id="cvCurve" type="number" step="1" value="0" inputmode="decimal"></label>
+            <label class="field">数量<input id="cvCount" type="number" step="1" min="2" max="200" value="16" inputmode="numeric"></label>
+            <label class="field">类型<select id="cvType"><option value="1">Tap</option><option value="2">Hold</option><option value="3">Flick</option><option value="4">Drag</option></select></label>
+            <label class="field">Hold 长度<input id="cvHold" type="number" step="0.05" value="1" inputmode="decimal"></label>
+          </div>
+          <button class="btn primary" id="cvGen">生成曲线音符</button>
+          <div class="tip" id="cvInfo">生成后会选中这批音符，可继续用“批量”微调。</div>
+        </div>
+        <div class="settingCard" id="tplLibCard">
+          <div class="settingTitle">模板库 · <span id="tplCount">222 套</span></div>
+          <div class="tip">8 大类 / 74 小类，共 222 套内置模板：点击模板选中，再点「放到播放头」即可直接写入判定线关键帧。多判定线模板会按 #1→#N 一一对应，判定线不足时自动补线。</div>
+          <input id="tplSearch" class="tplSearch" type="search" placeholder="搜索模板名 / 大类 / 小类，例如：圆环、旋转、闪现、双线">
+          <div class="chipsLabel">大类</div>
+          <div class="chips" id="tplCatChips"></div>
+          <div class="chipsLabel">小类</div>
+          <div class="chips" id="tplSubChips"></div>
+          <div class="row2 tplOptRow">
+            <label class="field">强度倍率<input id="tplPower" type="number" step="0.1" min="0.2" max="3" value="1" inputmode="decimal"></label>
+            <div class="field"><span class="fieldLabel">放置位置</span><b class="tplBeatNow" id="tplBeatNow">播放头 0.00 拍</b></div>
+          </div>
+          <div class="tplCurrent" id="tplCurrent">请选择一个模板</div>
+          <div class="tplList" id="tplList" role="listbox" aria-label="模板列表"></div>
+          <div class="tplDetail" id="tplDetail">点击上方模板即可查看需要多少条判定线和多少拍。</div>
+          <div class="btnRow">
+            <button class="btn primary" id="tplApply">放到播放头（直接放置）</button>
+            <button class="btn ghost" id="tplPreview">预览一下</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pane" data-pane="io">
+        <div class="settingCard simple-advanced" id="cardExpFlow">
+          <div class="settingTitle">导出流速 · 自动推荐</div>
+          <div class="rangeRow">
+            <span class="rangeLabel">流速</span>
+            <input id="expFlowRange" type="range" min="0.5" max="10" step="0.1" value="3.0">
+            <input id="expFlowNum" class="rangeNum" type="number" min="0.5" max="10" step="0.1" value="3.0" inputmode="decimal">
+          </div>
+          <div class="chipsLabel">自动流速档位（两档）</div>
+          <div class="chips" id="expFlowModeChips">
+            <button data-v="normal" class="on">正常</button>
+            <button data-v="fast">较快</button>
+          </div>
+          <div class="btnRow">
+            <button class="btn primary" id="expFlowRec">按谱面重新推荐</button>
+          </div>
+          <label class="eventOptionHead" id="expFlowAutoRow"><input type="checkbox" id="expFlowAuto" checked><span>导出时自动应用推荐流速</span></label>
+          <div class="tip" id="expFlowInfo">推荐会看 BPM、音符密度和难度；拖动滑杆就自动关闭推荐，按你手动调的来。</div>
+        </div>
+        <div class="checkCard">
+          <div class="checkHead">导出前体检</div>
+          <div class="btnRow">
+            <button class="btn primary" id="runCheck">开始体检</button>
+            <button class="btn ghost" id="openPreview">试玩</button>
+          </div>
+          <div class="checkResult" id="checkResult">检查音符出界、重叠、噪域遮挡和 BPM 等，点问题可直接跳到对应拍位。</div>
+          <div class="btnRow repairRow">
+            <button class="btn ghost repairBtn" id="repairCheck">普通修复</button>
+            <button class="btn danger repairBtn" id="forceRepair">强制修复</button>
+          </div>
+        </div>
+        <button class="btn primary" id="expPez">导出 .pez（原谱直通，写入噪域 + 着色器/演出）</button>
+        <div class="tip" id="rawInfo">当前：编辑器谱面（没有导入过外部谱面）</div>
+        <button class="btn ghost simple-advanced" id="expPezRebuild">导出 .pez（按编辑器重建谱面）</button>
+        <button class="btn ghost simple-advanced" id="expJson">只导出 chart.json（不含着色器）</button>
+        <button class="btn ghost simple-advanced" id="expProj">保存工程文件（.phiraproj）</button>
+        <button class="btn ghost" id="impFile">导入谱面（.pez / .zip / .json / 工程）</button>
+        <div class="fileHead">谱面包文件<span class="fileCount" id="fileCount"></span></div>
+        <div class="fileList" id="fileList"></div>
+        <div class="btnRow">
+          <button class="btn ghost" id="fileAdd">添加文件到包</button>
+        </div>
+        <input type="file" id="fileInput" multiple style="display:none">
+        <div class="tip">原谱直通：其它文件（info.yml、曲绘、音乐）原样保留；<b>blockAreaList</b> 换成当前噪域，并按当前设置写入 <b>extra.json</b> 的 effects / videos / bpm；音频时长不限制，多长都能整段带走。</div>
+        <div class="tip" id="statText"></div>
+      </div>
+
+      <div class="pane" data-pane="tools">
+        <div class="settingCard" id="cardEventPro">
+          <div class="settingTitle">事件专业模式 · RPEN 事件栏</div>
+          <div class="tip">打开后主画布自动左右分区：左边照常编辑音符和判定线，右边显示当前判定线 0 号事件层的五条轨道（X / Y / 旋转 / 透明 / 速度）。点轨道空白添加关键帧，拖动关键帧改拍位；选中后点面板底部「删除选中」，右下角「关闭」退出。只影响编辑显示，不改导出格式。</div>
+          <label class="evProRow"><input type="checkbox" id="eventProToggle"> <span>打开事件专业模式（主画布右侧显示事件轨道）</span></label>
+          <div class="tip" id="eventProInfo">未开启。开启后左侧照常编辑，右侧显示事件轨道。</div>
+        </div>
+        <div class="settingCard">
+          <div class="settingTitle">外部网页 · 快捷入口</div>
+          <div class="webCard">
+            <div class="webBadge">官</div>
+            <div class="webMain"><div class="webTitle">官谱下载网页</div><div class="webUrl">swordalt.github.io/phigros-chart-downloader</div><div class="webDesc">下载 Phigros 官方谱面，拿到 .pez 后可直接导入本工具。</div></div>
+            <button class="btn sm primary" id="openOfficialSite">打开</button>
+          </div>
+          <div class="webCard">
+            <div class="webBadge alt">键</div>
+            <div class="webMain"><div class="webTitle">按键下载网页</div><div class="webUrl">prprbako.kevin2106.top</div><div class="webDesc">下载 Phira 按键素材 / 打击音效，配合下方皮肤包入口使用。</div></div>
+            <button class="btn sm primary" id="openKeySite">打开</button>
+          </div>
+          <div class="tip">网页会在系统浏览器中打开，不占用编辑器页面；下载的文件回到本机后，用「导入」载入即可。</div>
+        </div>
+        <div class="settingCard" id="cardAudioPrecision">
+          <div class="settingTitle">采音精度 · 全局</div>
+          <div class="chips" id="anWinChips">
+            <button data-v="8" class="on">8ms 标准</button>
+            <button data-v="1">1ms 超精细</button>
+          </div>
+          <div class="btnRow" style="margin-top:9px">
+            <button class="btn primary" id="bpmFine">BPM 超精细检测</button>
+          </div>
+          <div class="chipsLabel">BPM 精修精度 · 全局</div>
+          <div class="chips" id="bpmPrecChips">
+            <button data-v="fine">精细</button>
+            <button data-v="ultra" class="on">超精细</button>
+          </div>
+          <div class="tip" id="bpmFineInfo">精细：8ms 快速精修；超精细：1ms 深度精修并保留 3 位小数。自动放置、一键生成都会沿用这个精度。</div>
+          <div class="tip">这里的设置会同时用于：单条生成判定线、噪域、着色器、一键生成。8ms 更快，1ms 卡点更细但分析更慢；切换后下一次分析立即生效。</div>
+        </div>
+        <div class="settingCard" id="cardSnapshots">
+          <div class="settingTitle">自动快照 · 防丢稿</div>
+          <div class="tip">每 30 秒或导出前自动存一份，保留最近 8 个版本；只保存在本机，不占网络权限。</div>
+          <div class="btnRow">
+            <button class="btn primary" id="snapNow">立即存一份快照</button>
+            <button class="btn ghost" id="snapRefresh">刷新列表</button>
+          </div>
+          <div id="snapList" class="snapList"></div>
+        </div>
+      </div>      </div>
+
+
+
+    </div>
+  </div>
+</div>
+
+
+<div id="devAuth" class="devAuthMask hidden" aria-hidden="true">
+  <div class="devAuthCard">
+    <div class="devAuthTitle">开发者模式</div>
+    <div class="devAuthSub">输入密码后开启源码下载、运行日志和屏幕方向切换。</div>
+    <input id="devPass" class="devAuthInput" type="password" inputmode="numeric" autocomplete="off" placeholder="开发者密码">
+    <div id="devAuthErr" class="devAuthErr"></div>
+    <div class="btnRow">
+      <button class="btn ghost" id="devAuthCancel">取消</button>
+      <button class="btn primary" id="devAuthOk">确定</button>
+    </div>
+  </div>
+</div>
+
+<div id="changelogModal" class="changelogMask" aria-hidden="true">
+  <div class="changelogCard" role="dialog" aria-modal="true" aria-label="更新日志">
+    <div class="changelogHead">
+      <div class="changelogTitle">更新日志</div>
+      <button id="changelogClose" class="changelogClose">关闭</button>
+    </div>
+    <div class="changelogList">
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.4.0</div><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="clJump" data-jump="autonote-extra">查看组合库 →</button><button class="clJump" data-jump="event-pro">前往事件专业模式 →</button></span></div><ul>
+        <li><b>工具页新增「专业事件模式」：</b>在完整模式「工具」里一键开启，主画布自动左右分区：左边照常编辑音符与判定线，右边显示当前判定线事件层轨道（X / Y / 旋转 / 透明 / 速度）；点空白添加关键帧、拖关键帧改拍位、选中可删除，移动端横竖屏自动适配；新手教程同步加入该步骤。</li>
+        <li><b>按属性分类新增栏目（不新增独立入口）：</b>判定线「参数曲线轨迹」（32 种预设 + 自定义方程 + 实时预览 + 跟随切线/整圈旋转）放进「事件」页；「曲线音符」（6 种形状）和「文字拼音符（拖键阵）」放进「音符」页；「文字 / 图片 → 噪域图案」放进「噪域」页；30 万套组合库和「一键生成（轨迹 + 曲线音符）」放进「铺谱」页。</li>
+        <li><b>铺谱页新增组合库一键生成：</b>按当前组合库库存，一次生成判定线曲线轨迹和曲线音符，可一次撤销；文字拼音符、文字 / 图片噪域均不接入一键生成，也不接入自动铺谱，只保留为手动工具按当前谱面单独生成。</li>
+        <li><b>新增 30 万条组合库：</b>第 6 类本机库存「创意组合」300000 套（32 种轨迹形状 × 4 种旋转方式 × 6 种曲线音符 × 4 种文字浮现 × 18 种噪域浮现参数组合），全库扩容到 1800000 条，支持换一套 / 随机一套。</li>
+      </ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.3.32</div></div><ul>
+        <li><b>修复 RPE 导入后判定线不一样：</b>支持 RPE 最多 5 层事件层叠加（X / Y / 旋转 / 透明度 / 流速）、父子判定线位置与 rotateWithFather 旋转继承、bpmfactor；缓动 1~31 与贝塞尔曲线参与预览和试玩；扩展颜色 / 文字事件支持结束时间与清空文字，负透明度会隐藏该线音符。</li>
+        <li><b>修正判定线 Y 轴坐标：</b>按 RPE 规则以屏幕中心 Y=0、向上为正换算编辑器坐标（编辑器内部 -320 为中心），导入不再整体偏移，导出也按 RPE 坐标写回；未编辑的判定线原事件层原样保留。</li>
+        <li><b>修复背景图 / 背景视频不显示：</b>导入 .pez / .zip 时自动读取 info.yml 的 illustration 与 extra.json 的 videos 并真正加载；试玩时背景视频随进度条播放、暂停与跳转；导出替换旧背景图 / 旧视频时清理旧文件，不再重复塞大文件。</li>
+        <li><b>修复点击导入背景图直接闪退：</b>Android 端改由原生选择图片并按 inSampleSize 降采样到最长边 1920 后再交给 WebView，避免大图 / 4K 图直接解码导致内存溢出闪退；同时保留图片格式错误提示与过大文件限制。</li>
+        <li><b>减少导入大素材卡顿：</b>背景图统一压缩后再保存；背景视频限制 60MB 并提示先压缩；统一缓存与草稿恢复逻辑，恢复后图片 / 视频正常显示。</li>
+      </ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.3.31</div></div><ul>
+        <li><b>修复新手教程结束后黑屏 / 点不了：</b>教程关闭时强制恢复顶栏、画布与底部布局，清除页面与应用内滚动偏移，并重置高度计算，避免部分安卓 WebView 在教程结束后内容被裁掉只剩底部进度条。</li>
+        <li><b>教程期间防止误触：</b>教程打开时屏蔽画布编辑与顶栏自动隐藏，避免触摸画布后顶栏一直不回来；结束后自动重算画布尺寸并强制重绘，兼容不同机型与 WebView 版本。</li>
+      </ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.3.30</div></div><ul>
+        <li><b>修复更新日志无法上下滑动：</b>修正旧日志条目标签错位导致滚动容器被提前关闭的问题，全部版本按顺序完整显示，列表可正常滑动。</li>
+        <li><b>纯净模式噪域可视化：</b>进入纯净模式自动显示噪域框、名称与出现–消失时间段；选中噪域时绘制移动关键帧连线、菱形节点和起止时间标签。</li>
+        <li><b>噪域关键帧更好调：</b>噪域页新增「时间 → 时间」移动快捷编辑，可直接填写开始 / 结束时间与起点 / 终点坐标，一键取当前播放头；原有移动 / 旋转 / 缩放关键帧列表补充时间、X%、Y% 标签。</li>
+        <li><b>噪域界面简化：</b>噪域增删提示条移到画布左下角，不再遮挡顶部拍号 / BPM 区域；移除画布上的「噪域预览」悬浮按钮和噪域面板内的大窗预览入口。</li>
+      </ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.3.29</div></div><ul>
+<li><b>纯净模式横屏排版重做：</b>底栏按钮整体缩小并固定在左下角，播放进度条同步收紧；移除大号常驻退出条，退出入口收敛为右上角低干扰小按钮和底栏小「退出」，界面不再拥挤错位。</li>
+<li><b>纯净模式快捷入口：</b>底栏新增「判定线」「噪域」按钮，可直接打开对应编辑面板，关闭面板后回到纯净画布，无需退出纯净模式。</li>
+<li><b>采音红线保留：</b>纯净模式强制保留背景音轨波形与采音红线（含强弱红线），退出纯净模式后自动恢复原设置。</li>
+<li><b>更新日志：</b>4.3.28 与 4.3.29 更新内容同步置顶显示，修复更新日志未及时刷新。</li>
+</ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.3.28</div></div><ul>
+<li><b>取消强制横屏：</b>Android 清单与前端默认方向都改为「跟随系统 / fullSensor」，横屏、竖屏都可以用；设置里仍可手动固定横屏或竖屏；打开试玩不再强行转横屏。</li>
+<li><b>纯净模式：</b>保留底部音乐进度条、判定线、音轨、背景旋律波形与采音红线；支持右上角小退出入口、底栏小退出及系统返回键退出（4.3.29 已进一步收紧横屏排版并新增判定线 / 噪域快捷入口）。</li>
+<li><b>父子判定线选择优化：</b>改用移动端卡片选择弹层，显示 #编号、短名称、父链与子线数量，会形成循环的选项自动禁用；快捷线与详情列表补充「父 / 子」标识。</li>
+<li><b>模板库升级：</b>选择弹窗新增「全选（当前筛选）」；一键生成支持多选模板，按音乐段落能量 / 高潮 / 低潮 / 情绪自动编排不同模板，判定线不足自动补线。</li>
+<li><b>主判定线库存：</b>保留「换一套（库存循环）」，新增「随机一套主判定线」。</li>
+<li><b>假音符模板库：</b>新增 80 套假音符模板（8 大类），支持选择 / 随机 / 清除，并接入追加生成与一键生成；可按音乐能量偏好挑选落点。</li>
+<li><b>噪域画布直接增删：</b>噪域页新增开关，开启后可在主编辑画布拖空白新建、拖动 / 缩放、双击删除，画布上方提供「删除选中噪域 / 关闭」快捷条。</li>
+</ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.3.27</div></div><ul>
+<li>新增内置模板库：共 <b>222 套</b>模板、<b>8 大类 / 74 小类</b>（单线演出、双线联动、多线阵列、节奏事件流、前后景编排、高潮组合技、风格情绪、判定线布局），支持按大类、小类筛选与关键词搜索。</li>
+<li>模板选择后可直接放置：模板页点选模板 →「放到播放头（直接放置）」即可写入判定线关键帧；双击模板也可直接放置。事件页新增「从模板库选择并直接放到播放头」。</li>
+<li>多判定线模板会按当前判定线向后一一对应（#1→#N），判定线数量不足时自动新增缺少的判定线，并提示新增数量。</li>
+<li>一键生成支持自选模板：在「③ 判定线事件」中可勾选「一键生成时使用自选模板」，从 222 套模板里搜索/分类选择；生成时会用该模板按拍铺满全曲并替代随机事件，判定线不足同样自动补线。</li>
+<li>修复编辑区音符 / 判定键不随判定线运动：新增「判定线锁定」开关（默认开），判定线怎么平移、旋转，音符就怎么平移、旋转；滑动底部进度条或播放时判定线、音符和判定键一起跟随关键帧变化，编辑所见与导出 / 试玩一致；点击放置也会按判定线旋转后的坐标落点。</li>
+<li>滑动进度条时同步刷新判定线位置、角度与判定线面板数值，不再出现线不跟着动的情况。</li>
+<li>新手教程更新：移除顶栏重复的「新手教程」按钮，只保留左上角 ☰ 菜单入口；教程扩充为 27 步完整流程（含实时录制、判定线锁定、事件时间轴、222 套模板库、一键生成自选模板、试玩 / 保存 / 导出与模式选择），并优化遮罩、等待与后台重绘，降低卡顿。</li>
+<li>更新日志同步补充 4.3.27 内容。</li>
+</ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.3.26</div></div><ul>
+<li>新增「实时录制关键帧」：线页开启后播放音乐不暂停，直接拖动判定线 / 旋转手柄，会按当前播放拍连续写入 X/Y/角度关键帧；也会命中装饰判定线（需显示）及其上的假音符。</li>
+<li>事件页新增「多线总览」「复制选中事件 / 粘贴到当前线（按播放头对齐）」与可视化关键帧时间轴（按事件类型分行，可拖关键帧改拍位、点空白跳播放头）。</li>
+<li>线页新增父判定线绑定（写入 RPE father 字段，自动防止父子循环）；新增判定线图片/贴图（导出为 RPE Texture + 图片文件，随线移动/旋转/缩放，可调贴图大小）与粒子预览（写入 extra.json 的 PhiraTool 扩展字段）。</li>
+<li>批量页新增按时间段跨判定线选中音符、全选全谱音符、整谱镜像 X、整谱拍位反转、全谱音符缩小/放大 10%。</li>
+<li>修复部分用户卡在纯净模式：纯净模式不再写入或从 sessionStorage/localStorage 恢复，默认始终以普通模式启动；仍可在页面内手动进入并用右上角「退出纯净」或 Esc 退出。</li>
+</ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.3.25</div></div><ul><li>新增「偏移校准」：谱面页偏移输入下方点「偏移校准」，可循环试听 4 拍并听到节拍提示音，用 -50/-10/-5/-1/+1/+5/+10/+50 ms、拖动条或直接改偏移精确对齐；每次调整会立即重新对齐节拍。</li><li>偏移校准内置「跟着音乐打拍」辅助：跟着重拍点 4~8 下，自动计算中位/平均偏差并给出建议偏移，可一键采用（Tap 可能包含个人反应延迟，建议再试听微调）。</li><li>校准结果实时写回谱面偏移，导出 .pez 与试玩同步生效。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.3.24</div></div><ul><li>修复音频导入失败/没反应：顶栏「导入音乐」现在直接弹出文件选择器；Android 文件选择器改为统一显示所有文件类型，避免部分机型按音频类型过滤后无可选文件。</li><li>修复内置 OGG 转换器：导入音乐先立即载入原音频并可直接播放/看波形/识别 BPM，OGG 转换改为后台进行；转换失败或超时会明确提示原因并保留原音频，可在音频页点按钮重试；每次转换都创建全新的编码器实例，修复失败或取消一次后后续一直失败的问题，并加入解码/转换超时保护。</li><li>修复新安装/刚更新后进入纯净模式黑屏：纯净模式不再写入本地持久化，冷启动一律正常进入；更新日志弹窗不会盖在纯净模式上，首次安装也不再先弹更新日志挡路。</li><li>修复新手教程黑屏/背景被遮挡：启动教程时自动关闭更新日志并退出纯净模式，再高亮教程区域。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.3.23</div></div><ul><li>顶栏排版收紧：菜单、AI助手、插件、快捷栏开关、设置按钮统一缩到 30px 并缩小间距，手机完整模式下也保持一行，不再把设置按钮挤到第二行；长标题自动省略。</li><li>纯净模式新增原版音乐进度条：与普通模式同一套「播放 / 当前时间 / 可拖动进度 / 总时长」固定在底部按键栏上方，原样保留；底部按键栏里重复的播放按钮已隐藏，画布自动避开进度条不遮挡。</li><li>编辑面板排版修正：顶部「谱面 / 切到精简 / 关闭」按钮收紧，13 个页签从 4 列 4 行改成 5 列 3 行，按钮更紧凑，不再剩「工具」孤零零一行。</li><li>假音符显示不再闪烁：取消随时间的呼吸透明度、发光脉动和流动虚线，改为静态紫罗兰虚线描边 + 柔光 + 右上角「假」字角标，克制、美观、容易一眼辨识真/假音符。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.3.22</div></div><ul><li>授权协议改为 GNU General Public License v3.0（GPL-3.0），完整条款见 LICENSE：代码可自由使用、修改和分发；分发修改版/衍生版本时必须按 GPL-3.0 提供完整对应源码并保留版权与许可声明。</li><li>说明：GPL-3.0 是开源强著佐权许可，允许他人修改、改包和再分发（需遵守 GPL 条款），也允许商业使用；它不能附加“禁止修改/禁止商用”的限制。若希望禁止改包，请不要使用 GPL 代码。</li><li>Phira / Phigros 相关皮肤、音效、名称等素材版权归原作者及官方所有，不随代码 GPL-3.0 授权，仅供非商业同人使用；第三方 wasm-media-encoders 保留 MIT 许可。</li><li>启动页、LICENSE、README、源码包与 iOS 使用说明同步切换为 GPL-3.0。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.3.21</div></div><ul><li>授权协议切换为自定义「PhiraTool 禁止修改与改包许可 1.0」（取代此前的 PolyForm Noncommercial 1.0.0）：允许免费下载、安装、运行原版完整包并原样转发；未经作者书面许可，禁止修改、改包、二次打包、去除声明后发布、售卖或商业使用。</li><li>第三方组件（wasm-media-encoders，MIT）仍保留原许可；Phira / Phigros 相关皮肤、音效、名称等素材版权归原作者及官方所有，不随本许可授权，仅供非商业同人使用。</li><li>启动页授权说明、LICENSE、README、源码包与 iOS 使用说明同步更新；旧版本历史更新日志保留原样。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.3.20</div></div><ul><li>新增制谱「纯净模式」：隐藏顶栏、快捷栏、底部工具栏、HUD、提示和遮挡面板，只保留画布 + 底部一条精简按键栏（选择 / Tap / Hold / Flick / Drag / 删除 / 撤销 / 播放）；右上角「退出纯净」或按 Esc / P 返回，状态会记住。</li><li>快捷栏可编辑删除：功能菜单 →「编辑快捷栏」后，点任意快捷按钮即可删除，支持「恢复默认」，删除结果会记住；也可以从快捷栏新增的「纯净模式」按钮或画布上方 HUD 的「纯净」一键进入。</li><li>新增制谱快捷键：Delete / Backspace 直接删除选中音符（批量选中一次删完）、1~4 切换 Tap/Hold/Flick/Drag、0 选择、5 删除工具、空格播放/暂停、Ctrl+S 保存草稿、P 切换纯净模式、Esc 退出纯净。</li><li>细节优化：底部音符条与选中删除更顺手；纯净模式底部按键栏按避开安全区排版，播放按钮同步播放/暂停状态，撤销与播放都在拇指区一键可达。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.3.19</div></div><ul><li>项目授权正式落盘：代码采用 PolyForm Noncommercial 1.0.0（仅限非商业用途，未经作者书面许可禁止商用、售卖或付费分发）；Phira / Phigros 相关皮肤、音效、名称等素材版权归原作者及官方所有，不随代码许可授权，仅供非商业同人使用。</li><li>顶栏「新手快捷栏」支持单独收起 / 展开：点顶栏「快捷 ▾」即可收起这一整排快捷按钮，保留标题栏与菜单；点「快捷 ▸」恢复，收起状态会记住，顶部空间和提示位置自动重排。</li><li>重新播放新手教程时会自动展开快捷栏，避免高亮找不到；启动页与 README 同步补充授权声明。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.3.18</div></div><ul><li>新增 iPhone / iPad 适配（Safari 与「添加到主屏幕」离线 Web App）：补齐 PWA manifest、桌面图标、全屏安全区、离线缓存 Service Worker，界面在刘海屏 / 底部横条 / 横竖屏下不再被遮挡。</li><li>iOS 导出流程优化：导出 .pez、保存源码或试玩截图时弹出保存面板，可一键「保存到『文件』」或调起系统分享 / 另存为，不再出现点了没反应或文件找不到。</li><li>iOS 音频兼容：iOS 18.4 及以上可直接播放 OGG；较旧 iOS 播放 / 波形 / BPM 识别会自动保留原音频（MP3 / WAV 等），同时后台生成 OGG 并在导出 .pez 时自动写入 song.ogg，导出结果与 Android 版一致；内置皮肤打击音效也提供 M4A 兜底。</li><li>iOS 功能降级提示：视频提取音轨在 iOS 网页版不可用，按钮会直接说明并引导导入音乐文件；屏幕方向锁定在 iOS 浏览器不可用时给出旋转手机提示。</li><li>修复 Safari 地址栏 / 工具栏导致底部工具栏被顶出屏幕的问题，并禁用 iOS 双指缩放误触。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.3.17</div></div><ul><li>新增内置离线 OGG 音乐转换器（默认开启）：导入 MP3 / WAV / M4A / FLAC 等音频时，自动用内置的 OGG Vorbis 编码器转成 `.ogg`，再用于波形、BPM 识别、试听和导出打包；已经是 OGG 的文件不会重复转换。</li><li>音频页「歌曲音频」卡片新增开关「导入音乐自动转成 OGG」与「把当前音乐转成 OGG」手动按钮；关闭开关后不再自动转换，仍可随时手动转换。转换时显示解码/编码进度，可随时关闭或更换音乐取消。</li><li>通过「视频转音频」提取的音轨、从草稿 / 恢复数据 / 含音频资源包载入的非 OGG 音乐，也会按开关自动转换；转换失败会自动保留原音频，不影响编辑。</li><li>导出的 .pez 中音乐统一为最新的 `.ogg` 文件，并同步更新 info.yml 里的 music 文件名；从资源包重建导出时会移除旧音频条目，避免包里同时出现两个音频或扩展名与内容不符。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.3.16</div></div><ul><li>修复导出后在 Phira 游玩流速明显偏慢：手动放置的音符与新建判定线现在会按「导出流速」基准（200 BPM × 3.0）写入正确速度；4.3.15 及更早的旧草稿/工程在打开或导出时会自动把默认 1 速纠正为正常流速，不改变已经调过速的谱面。</li><li>导出提速：优化越界检查里的判定线速度计算并复用缓存；蓝键分散检测不再全表扫描；Android 端改为分块流式写入缓存再调起系统另存为，避免大音频/大曲绘一次性转 base64 卡住界面，并在提示里显示保存进度。</li><li>采音红线自动吸附强化：放/拖音符靠近红线时自动贴齐，画布高亮该红线并显示「已吸附 · 强红线 / 弱红线」；底栏新增吸附选择「吸强红线 / 吸强弱红线 / 不吸红线」，可自行调整是否吸附强、弱采音。</li><li>音频入口放到更好找的位置：顶栏快捷栏「导入音乐」移到「新手教程」右侧并高亮；精简首页新增醒目的「先导入音乐」直达按钮；音频页新增「歌曲音频」卡片与大号「选择音频文件」按钮，支持 MP3 / OGG / WAV / M4A / FLAC，导入后显示当前文件。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.3.15</div></div><ul><li>界面排版整改：顶栏新增常驻「新手快捷栏」，导入谱面、谱面 / BPM、导入音乐、判定线、音符、文本、试玩、保存、导出 .pez 一键直达；手机端左右滑动即可看到全部快捷入口。</li><li>「功能菜单」重新分组为「新手与常用 / 编辑面板」，并补上音频、判定线、音符、文本与新手教程入口，不用再翻找隐藏页签。</li><li>新增完整版「漫游式新手教程」：聚光灯高亮当前区域 + 步骤卡片，自动带你走完导入、音乐、谱面信息、判定线、放音符、文本、试玩、保存和导出全流程；结束后可直接选择使用精简模式或完整模式，之后可从顶栏「新手教程」随时重播。</li><li>默认进入精简模式，并进一步精简：谱面页新增「新手快捷开始」8 步卡片；精简模式隐藏屏幕方向、一键修复、赞赏、一键还原、全局音符显示、判定线强锁/自动判定线/库存、背景视频与导出高级项，只保留基础制谱流程；完整模式仍保留全部功能。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.3.14</div></div><ul><li>皮肤制作打击音效不再强制 .ogg：支持 .ogg / .mp3 / .wav，导出 Phira 资源包时按原格式生成 click/drag/flick 的 .ogg / .mp3 / .wav 文件（Phira 官方支持这三种格式，建议 44100Hz）。</li><li>皮肤制作新增「皮肤草稿箱」：可保存多个皮肤制作草稿（含普通/双押样式、打击特效、各音符打击音效），支持列表加载与删除，重启后保留。</li><li>说明：Phira 资源包本身只读取 click / drag / flick 三类打击音效，Hold 音效仅在 PhiraTool 试玩中独立生效，Phira 内 Hold 仍沿用 Tap 音效。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.3.13</div></div><ul><li>新增「文本」页：可导入 .txt 整段文本或 .lrc 歌词（自动按时间拆成逐句），文本会在试玩 / 游玩画面中叠加显示；支持字号、显影（不透明度）、位置 X/Y、颜色、对齐、粗体、半透明底框。</li><li>文本支持关键帧：在指定秒数添加关键帧，分别调整该帧的字号、显影（不透明度）和 X/Y 位置，相邻关键帧之间自动平滑过渡，实现文字放大缩小、淡入淡出、移动等效果。</li><li>文本与关键帧会随项目 / 草稿 / 异常恢复一起保存，重启后保留。</li><li>修复「皮肤制作 → 导出 ZIP」无法导入 Phira 的问题：导出的 ZIP 现在补齐 Phira 资源包必需的 info.yml、四组双押图（click_mh / drag_mh / flick_mh / hold_mh.png）与 hit_fx.png，可直接导入 Phira 资源包。</li><li>皮肤制作新增：可单独选择四类双押样式（未选自动复用普通样式）、自定义打击特效 hit_fx.png；可分别为 Tap / Hold / Flick / Drag 选择打击音效（.ogg，44100Hz），支持试听、应用到软件试玩和导出进资源包。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.3.12</div></div><ul><li>新增「皮肤制作」：在插件页皮肤包卡片点击「制作皮肤」，分别选择 Tap / Hold / Flick / Drag 四类音符图片即可实时预览；自动修剪透明边并按标准模板生成（click 1000×100 / hold 989×2000 / flick 1000×210 / drag 1000×60）。</li><li>支持「智能（横键自动平铺）/ 保持比例居中 / 平铺重复 / 拉伸填满」四种图片填法，长条横图自动平铺不拉变形；可一键应用到软件并保存，试玩与编辑器立即使用新皮肤，重启后保留。</li><li>支持导出标准皮肤包 ZIP（click.png / hold.png / flick.png / drag.png），可直接用「导入皮肤包」再次导入，也可分享给其他人；不选图时会保留当前皮肤作为起点。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.3.11</div></div><ul><li>「16:9 预览」升级为「试玩」：在编辑器里直接按 Phira 实机方式可玩，判定线/噪域/曲绘或视频背景/音符下落方向与实机一致，音符随判定线旋转垂直下落。</li><li>试玩皮肤完全跟随软件当前皮肤（内置官皮或导入的皮肤包）：Tap/Hold/Flick/Drag 全部使用皮肤包素材，不再使用单独预览素材或调试角标/网格。</li><li>默认自动演示；取消勾选「自动演示」即可手动点击/触摸击打（也可按 D/F/J/K），带连击、分数、判定、打击音效与结算；保留进度条、倍速、循环、导出画面。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.3.10</div></div><ul><li>修复“判定线一上一下、音符落下来不知道属于哪条线”：同一谱面的主判定线与二/三/四判定线现在共用主判定线的同一姿态、位置和倾角，所有可打音符都落在同一条几何判定线上；各副线保留原显隐时段，判定线本来的来回移动与风格不删除。</li><li>撤销 4.3.9 超出要求的改动：恢复 10 种判定线风格原名与原有横/竖/90°交替、小角度摆动和 20 种库存走位；不再一刀切强制水平。</li><li>判定线颜色保持默认不变：自动事件不再给主/副演奏线写入颜色关键帧或颜色脉冲，也不会往判定线塞旋转/位移/透明度事件。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.3.8</div></div><ul><li>美化判定线放开角度限制：恢复 20 种全角度图形（扇形、菱形、V字、X幕、圆环、螺旋、星环等）和整组旋转/变形；「不刺猬」改为只由数量与显隐控制——全曲最多 6 组、每组 2–5 条、错峰淡入、低亮度、演完留白，同屏最多一组。</li><li>五类本机库存统一扩容到每类 300000 条，共 1500000 条：美化判定线图形组 / 噪域 / 事件 / 假音符 / 主判定线；IndexedDB 自动覆盖写入，离线可用。</li><li>完成纵横屏 × 多难度 × 多密度检测：库存计数、全角度图形、同屏可见条数、假音符尺寸、事件保底、噪域与页面无报错全部通过。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.3.7</div></div><ul><li>修复美化判定线满屏交叉成「刺猬」的问题：图形全部收进 ±22° 浅角，改为平行光带/缓弧/浅波；每组只保留 2–5 条，整首最多 6 组，逐条错峰淡入，只演一小段就淡出留白，不再同时铺满。</li><li>美化线亮度整体压低到 22~72（且除首条外逐级更淡）；大批量库存事件改放到一条完全隐形的载体线，不再把美化线的透明度改回高亮、导致全曲同时出现。</li><li>假音符尺寸回归正常：库存尺寸统一到 0.98~1.06，普通类型保持约 1.0，Drag 类型按皮肤小一半的比例放大到 1.35~1.58，不会再比平常小一半；假音符仍保持上限约束。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.3.6</div></div><ul><li>彻底移除「音符当判定线 / 音符判线」功能、开关、自动生成与库存条目。</li><li>五类本机库存全部扩容到每类 200000 条（共 1000000 条）：美化判定线图形组 / 噪域 / 事件 / 假音符 / 主判定线；事件同步 200000 条；采用 Int16 紧凑表 + IndexedDB v2.0 离线保存。</li><li>音乐分析升级为 50 大类 × 10 小类（共 500 种），并联动自动生成：音符配色与类型、判定线选型、事件组合、噪域分类和美化图形组都按音乐分析结果选择。</li><li>主判定线动作升级为 20 种库存路径（稳横微漂/横向巡航/斜掠摆渡/呼吸起落/8字回环/弧线滑行/环绕巡游/滑步轻移/阶梯推进/交叉换位及反相），按段落平滑过渡，不逐拍抖动。</li><li>美化判定线改为「图形组表演」：20 种图形（平行幕/扇形/菱形/拱幕/双翼/星环/螺旋/三角棱镜等）× 8 种组动作，一首歌可生成多组，高潮组更丰富，喘息/安静段只保留 3–4 条少量图形。</li><li>背景音轨波形改为按拍网格锚定，固定跟随谱面滚动，不再逐帧重采样导致端点上下摆动。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.3.5</div></div><ul><li>六类本机官方特征库存全部扩容到每项 20000 条（共 120000 条）：美化判定线 / 噪域 / 事件 / 假音符 / 音符判线 / 主判定线；更新后自动覆盖写入本机 IndexedDB，离线可用、生成时继续调用。</li><li>完成生成链路自检：六类库存计数、本机持久化、零速静止音符判线、单谱 10000+ 事件、主判定线只换色不抖动、噪域/美化线/假音符库存调用均已逐项验证并修复。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.3.4</div></div><ul><li>六类本机官方特征库存全部落地（每类 12000 条，离线写入本机）：美化判定线 / 噪域 / 事件 / 假音符 / 音符判线 / 主判定线；生成时直接从库存调用。</li><li>「音符判线」改为官方零速冻结方案：隐藏判定线速度降到 0 冻结 floorPosition，假音符命中拍放在零速段结束点，全程静止停在判定线上不下落，隐藏线用移动/旋转带着音符缓慢运动。</li><li>事件生成接入 12000 条官方事件库存，单谱保底生成至少 10000 条事件；主判定线只做颜色事件，不再被位移/旋转/流速脉冲带动，修复无故抖动；主判定线可从 12000 套库存循环换型。</li><li>噪域接入 12000 条官方 blockArea 特征库存（真实官谱矩形比例 + 缩放/旋转/移动节奏）；美化判定线接入 12000 条库存姿态；假音符接入 12000 条库存外观。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.3.3</div></div><ul><li>工具栏「视图 → 采音线」改为三档循环按钮：只显示强音（默认）/ 都显示 / 关闭。选「只显示强音」时只画亮的重拍红线（带两端标记），弱红线隐藏；选「都显示」时强音亮、弱音淡；档位会记住，设置中心的采音红线开关仍可一键关闭。</li><li>背景垂直音轨重做为专业混音电平表样式：一条条有间隔的细长条、左右镜像双声道中缝、外端峰值小亮段；按全曲峰值归一化并拉大对比，响的条长而亮、安静处短而淡。波形峰值采样从整首仅 180 块提高到约每秒 80 个采样，彻底消除方框/阶梯状。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.3.2</div></div><ul><li>「音符判线」接入自动铺谱 4 档密度：稀疏（最多 1 条·每条 1 行）、常规（1 条·2 行）、密集（2 条·2 行）、炸裂（最多 3 条·每条 3 行，受曲长限制）；等级越高候选空闲/安静窗口越多、间隔越短，但仍只挑无真音符的间隙段/安静段，绝不压真音符。自动信息会显示当前密度档。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.3.1</div></div><ul><li>「音符当判定线」改成真正的伪装方案：一条透明度恒为 0 的隐藏判定线 + 同一拍位横向排成一行的假音符（isFake，不参与判定），看起来就是一条由音符组成的判定线，隐藏线负责真实位置与判定。工具栏「编辑 → 音符判线 · 开/关」独立开关，开启后点击空白即可在对应拍位生成一条（带提示条，和假音符开关一样）。</li><li>自动铺谱 / 一键生成新增独立开关「生成「音符判线」伪装判定线」：默认开，只在没有真音符的间隙段/低能量安静段里挑重音拍位生成，整首歌最多 1–2 条（每条 2 行假音符），不会压到任何真音符；与「假音符」开关互不影响。</li><li>音符判线里的伪装假音符单独计数，不占假音符 1% 上限，也不会被「清理超限假音符 / 清除全部假音符」误删；自动信息与插件 generate:after 数据会带上音符判线数量。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.3.0</div></div><ul><li>音轨改为主画布背景垂直波形（纵轴对齐拍/时间、横轴为振幅不变形），默认透明度 24%「降低但看得见」；新增背景采音红线（自动识别卡点/onset，类似 RPE 红线）。设置中心 → 制谱与视图新增「背景音轨显示 / 背景音轨透明度 / 采音红线 / 采音红线透明度」，工具栏「视图」也能一键开关。</li><li>修复顶部 HUD（拍/时间/BPM/撤销重做）与按钮重叠：HUD 移到顶栏下方独立一行；底部音轨面板彻底隐藏，底部工具栏与滑块重排、展开不再被裁切，竖屏画布不再被底部栏压住。</li><li>自动铺谱重做：按难度限制同时演奏的主判定线数量（EZ 1 / HD 2 / IN 2 / AT 3），多线平行不交叉；整曲扫描后从 10 种判定线生产方式和 10 大类 × 20 小类美化线分类中挑选合适的 2–3 种，主判定线以规整 0°/±90°（±2°微倾）随小节翻转并保留随音乐能量变化的位移幅度，高潮/安静段自动换方式；新增 2 处无音符间隙段只做判定线美化。</li><li>新增音乐情感 10 大类 × 20 小类分析，自动铺谱据此控制音符配色主次、类型权重、左右呼应、相似旋律一致落点与竖线上的音符安全收窄；噪域也接入 10 大类 × 20 小类分类（生成信息与插件数据带标签）。</li><li>判定线事件扩充为 20 大类 × 10 小类，按段落情感自动选用组合生成，新增旋转对齐 90°/闪烁/流速/缩放/弹跳/摆动/变色/归位 8 个快捷事件按钮。</li><li>编辑器新增：长按空白进入「连续放置」沿手指轨迹批量放音符；「复制模式」浮动工具条（复制+1拍、复制到播放头、镜像X、整线镜像、批量删除）；「音符当判定线」把真音符拍位驱动成关键帧判定线；工具栏新增「音符当判定线 / 复制模式 / 连续放置」。</li><li>插件钩子同步更新：新增 analysis:ready（整首音乐分析完成）、generate:before / generate:after（一键生成前/后）、lineevents:after（判定线事件生成后），插件规则文档与快捷语法同步。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.2.31</div></div><ul><li>自动铺谱重做多线分配：音符不再全挤在一条判定线上，开场短暂单线后第二/三/四条演奏线依次常驻并分担 Tap / Drag / Hold，支持双指、三指跨线双押三押。</li><li>修复自动铺谱把所有音符压回主线的问题：重排副演奏线位置与摆动幅度避免音符出屏，并保留同拍跨线双押/三押不再被重复键筛选误删。</li><li>美化判定线改版：去掉一开局就出现的交叉斜线，改成左右对称的浅斜竖线幕；开场先留白，左→右、一对→下一对递进滑入。</li><li>主界面「功能」抽屉里任意项目点击后自动收回；「导入」直接打开文件选择，「导出」直接导出 .pez 文件，不再跳转到导入导出页。</li><li>修复纯净模式底部「检查与预览」抽屉被裁切、被系统导航栏遮挡的问题：收起时只显示完整标题栏，并自动避开底部安全区。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.2.30</div></div><ul><li>修复编程区空代码 / 重新开始时误报「没有找到 PhiraTool.registerPlugin」的问题：空编辑区现在显示「等待输入」，不再弹红字。</li><li>修复编程区报错文字与占位文字叠在一起的问题；新增「详细报错 开/关」开关，关闭后只标红错误行与数量，不显示详细原因；状态与开关会记住。</li><li>恢复并增强「快捷语法」栏：按 PT / JavaScript 显示对应常用语法，点一下即可插入；行首也会给出常用语法预测。</li><li>编程区顶部新增「新手教程」按钮：PT 规则语法与 JavaScript 各有一套独立教程，当前是什么语言就只显示那一种。</li><li>新增「设置中心」：顶栏 ⚙ 设置按键，个性化设置按「外观与常用 / 制谱与视图 / AI 与插件 / 生成与音频 / 数据与恢复」分类集中展示。</li><li>设置中心内置全局搜索：可搜索所有设置项，点搜索结果直接跳转到对应设置并高亮；也支持新增的界面强调色、精简模式、详细报错等个性化开关。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.2.29</div></div><ul><li>「自己做插件」专业化升级：横竖屏自适应、Python/IDE 风格语法高亮、代码行内红色报错提示、绿色通过状态、当前行高亮与行列实时统计；工具栏新增「整理」「复制」「清空」，支持自动缩进与 Tab 智能补全。</li><li>预测补全重做：按光标上下文预测 PT 事件/指令/字段/表达式与 JS 的 api、css、hook、system 等成员，Tab 即可补全。</li><li>新增「纯净模式」：开启后仅保留专业编程面板与报错/预览抽屉，可随时退出；状态会记住。</li><li>插件页「导入插件」「内置插件库」改为抽屉式卡片，默认收起，点标题展开；「插件规则」保留原样且内部折叠默认收起。</li><li>内置插件库移除「自动改名」；「自动署名」升级 2.0，可自动填写/修改谱师、曲师、曲名、曲绘、等级、难度、偏移、提示、背景暗度等谱面信息。</li><li>新增 7 个内置插件：界面换肤（CSS）、霓虹描边主题（CSS）、界面净化（CSS）、判定线彩虹（JS）、音符不透明度（JS）、流速渐变（JS）、流畅模式快捷设置（JS）。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.2.28</div></div><ul><li>更新后首次启动会自动弹出更新日志，关闭后同一版本不再重复打扰；之后可在草稿箱底部「更新日志」随时回看。</li><li>更新日志排版进一步收紧，一屏能看更多更新内容。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.2.27</div></div><ul><li>越界判定改为按 Phira 实机 16:9 投影严格检查：命中点、下落全程、长条全身只要任何时刻部分越出屏幕即判越界，并自动重新评估、同线或换线重新放置；普通修复、强制修复、AI 写谱、一键修复全部接入。</li><li>顶栏改为抽屉式：长曲名完整换行不再省略，去掉顶部导入/导出；新增「AI 助手」（第一项 AI 对话、第二项 AI 做插件）与「插件」入口。</li><li>谱面栏目新增「一键修复」：修复并保存谱面、重新放置越界音符、停用全部插件、还原被插件改过的系统设置与底层存储并重载。</li><li>谱面栏目新增 AI 功能总开关：关闭后所有 AI 入口与面板全部隐藏，适合不用 AI 的人。</li><li>精简模式只保留基础制谱：谱面/判定线/音符/音频/导入导出，隐藏复杂功能、AI 与插件入口。</li><li>收紧谱面面板顶部 12 页签的字间距与内边距，窄屏不再裁切「工具」。</li><li>插件最高权限：开放系统信息读取、系统设置读写、底层存储、应用动作、CSS 注入/变量/内联样式与动态钩子（api.hook/on/emit）接口；支持 init、app:ready、chart:changed、sheet:open 等生命周期钩子，停用/重载/一键修复自动还原插件 CSS 与样式改动。</li><li>PT 语法大规模适配：新增循环、系统设置、元数据、移除/保留音符类型、音符大小、换线、判定线透明度/变速/平移/旋转/归位与一批数学文本函数。</li><li>插件页新增「自己做插件」专业编程区：行号、自动预测补全、未闭合语法实时标红、底部抽屉查看报错与预览、支持 PT / JavaScript 切换和直接安装。</li><li>AI 写插件与 AI 谱面助手输入框新增全屏扩张键：点开后占满全屏打字，下方实时预览行数与字数，支持全屏内发送与收起同步。</li><li>修复 AI 谱面助手「一键写完整谱」因越界求解放置函数引用未定义变量而失败的问题。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.2.26</div></div><ul><li>新增「AI 谱面助手」：复用 API 设置，可直接对话让 AI 执行应用内操作——写谱、加/删/改音符、设置 BPM 与谱面信息、生成判定线/事件/噪域/着色器、体检修复、切换页面、保存草稿和导出；执行前自动存撤销快照。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.2.25</div></div><ul><li>API Key 输入框改用普通键盘，支持直接粘贴、长按选择和复制，并新增「显示/隐藏」按钮。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.2.24</div><button class="clJump" data-jump="plugin-home">前往插件 →</button></div><ul><li>精简内置插件库：移除 9 个「PT语法：」示例按钮，只保留常用 JS 插件；PT 语法支持和自写插件功能仍保留。</li><li>新增 6 个趣味 JS 插件：点击滑动互换、音符大小变变变、时间倒流（谱面倒放）、随机手位挑战、观赏模式（假键比例）、音符类型轮盘。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.2.23</div><button class="clJump" data-jump="plugin-ai-studio">前往 AI 写插件 →</button></div><ul><li>新增内置 AI 写插件：填自己的 API Key 直接对话生成插件，支持一键安装和联网搜索。</li><li>新增联网权限，支持 HTTPS 直连接口与必应联网搜索。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.2.22</div></div><ul><li>草稿箱底部新增「更新日志」入口，不占主界面空间；新增内容可一键跳转到对应入口。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.2.21</div><button class="clJump" data-jump="plugin-ai">前往 AI 提示词 →</button></div><ul><li>AI 提示词支持导出 .txt（PhiraTool-AI提示词.txt），保留一键复制。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.2.20</div><button class="clJump" data-jump="plugin-home">前往插件 →</button></div><ul><li>插件入口移到草稿箱顶部栏，改为独立全屏页并重排字体、按钮与卡片。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.2.19</div><button class="clJump" data-jump="plugin-home">前往插件 →</button></div><ul><li>PT 语法补齐判定线 / 噪域 / 着色器指令；支持 .zip 插件包导入导出；内置插件增至 18 个；新增 AI 提示词入口。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.2.18</div><button class="clJump" data-jump="plugin-rules">查看 PT 语法 →</button></div><ul><li>独创 PT 中文规则语法，不写 JS 也能写插件；内置插件增至 14 个。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.2.17</div><button class="clJump" data-jump="plugin-presets">前往内置插件 →</button></div><ul><li>新增 9 个内置插件（自动改名、自动署名、落点收边等），支持插件配置表单。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.2.16</div><button class="clJump" data-jump="plugin-import">前往插件导入 →</button></div><ul><li>IN/AT 物量补足、落点收边、美化判定线回归、判定线稳定常亮；新增宽松卡点、旋律黄键与玩家插件系统。</li></ul></div>
+      <div class="changelogItem"><div class="clHead"><div class="clVer">v4.2.15</div></div><ul><li>音乐多频段检测与卡点网格优化（修复优化，无跳转）。</li></ul></div>
+    </div>
+  </div>
+</div>
+
+<div id="pluginAiModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.82);align-items:center;justify-content:center;padding:14px;">
+  <div style="width:100%;max-width:680px;max-height:90vh;overflow:auto;background:#0f1624;border:1px solid #2a3a57;border-radius:14px;padding:14px;box-sizing:border-box;">
+    <div style="font-size:15px;font-weight:700;color:#eaf3ff;margin-bottom:8px;">AI 提示词（TXT）· 按 PhiraTool 规则写插件</div>
+    <div class="tip" style="margin-bottom:8px;">完整提示词为 .txt 纯文本格式；可一键复制，或保存为 <b>PhiraTool-AI提示词.txt</b> 后发给 AI，再把 AI 输出的插件代码粘贴回插件页（也可以让 AI 输出 .pt 文件）。</div>
+    <textarea id="pluginAiPrompt" class="pluginCode" style="min-height:50vh;" readonly></textarea>
+    <div class="btnRow">
+      <button class="btn primary" id="pluginAiPromptCopy">复制提示词</button>
+      <button class="btn" id="pluginAiPromptSave">保存为 .txt</button>
+      <button class="btn ghost" id="pluginAiModalClose">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div id="rewardModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.78);align-items:center;justify-content:center;padding:18px;">
+  <div style="background:#fff;border-radius:18px;padding:14px 14px 10px;max-width:min(92vw,520px);max-height:88vh;overflow:auto;text-align:center;">
+    <img id="rewardImg" src="reward/kk_reward.png" alt="赞赏码" style="width:100%;height:auto;display:block;border-radius:12px;">
+    <div style="color:#333;font-size:15px;margin:10px 0 4px;">“多少都是心意”—— 赞赏码</div>
+    <button class="btn ghost" id="rewardClose" style="margin-top:6px;">关闭</button>
+  </div>
+</div>
+<div id="previewModal" class="previewModal" aria-hidden="true">
+  <div class="previewBg" data-close="1"></div>
+  <div class="previewCard">
+    <div class="previewHead">
+      <div class="previewTitleWrap"><div class="previewTitle">试玩</div><div class="previewSub" id="previewSub">与 Phira 实机一致 · 跟随软件皮肤</div></div>
+      <button id="previewClose" aria-label="关闭">✕</button>
+    </div>
+    <div class="previewStage"><canvas id="previewCanvas" width="1920" height="1080"></canvas></div>
+    <div class="previewControls">
+      <button id="previewPlay" class="previewPlay" aria-label="播放">▶</button>
+      <span class="previewTime" id="previewTime">0:00</span>
+      <input id="previewSlider" type="range" min="0" max="1" step="0.01" value="0">
+      <span class="previewBeat" id="previewBeat">拍 0.00</span>
+      <label class="previewAuto"><input type="checkbox" id="previewAuto" checked> 自动演示</label>
+      <select id="previewRate" class="previewRate" title="试玩速度">
+        <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+      </select>
+      <label class="previewLoop"><input type="checkbox" id="previewLoop"> 循环</label>
+      <button id="previewShot" class="btn ghost sm">导出画面</button>
+    </div>
+    <div class="tip previewInfo" id="previewInfo">正在进入试玩模式…</div>
+  </div>
+</div>
+<div id="skinMakerModal" class="skinMakerModal" aria-hidden="true">
+  <div class="skinMakerBg" data-close-skinmaker="1"></div>
+  <div class="skinMakerCard">
+    <div class="skinMakerHead">
+      <div class="skinMakerHeadText">
+        <div class="skinMakerTitle">皮肤制作</div>
+        <div class="skinMakerSub">选择图片制作音符皮肤，可加双押样式、打击特效与各音符打击音效；支持保存皮肤草稿，实时预览，可应用到软件或导出 Phira 资源包</div>
+      </div>
+      <button id="skinMakerClose" class="skinMakerClose" aria-label="关闭">✕</button>
+    </div>
+    <div class="skinMakerBody">
+      <div class="skinMakerPreviewCol">
+        <div class="skinMakerPreviewFrame">
+          <canvas id="skinMakerPreview" width="960" height="540"></canvas>
+          <div class="skinMakerPreviewBadge">实时预览</div>
+        </div>
+        <div class="skinMakerPreviewLegend">
+          <span><i style="background:#49a8ff"></i>Tap</span>
+          <span><i style="background:#7fe0ff"></i>Hold</span>
+          <span><i style="background:#ff6684"></i>Flick</span>
+          <span><i style="background:#ffe36e"></i>Drag</span>
+          <span><i style="background:#b9e6ff"></i>双押（可选样式）</span>
+        </div>
+      </div>
+      <div class="skinMakerSlots">
+        <div class="skinSlot" data-skin-slot="click">
+          <div class="skinSlotHead"><b>Tap 蓝键</b><span>click.png</span></div>
+          <div class="skinSlotThumb" data-skin-pick="click" title="点击选择图片"><span>未选择</span></div>
+          <div class="skinSlotBtns">
+            <button class="pluginMiniBtn" data-skin-pick="click">选择图片</button>
+            <button class="pluginMiniBtn danger" data-skin-clear="click">清除</button>
+          </div>
+        </div>
+        <div class="skinSlot" data-skin-slot="hold">
+          <div class="skinSlotHead"><b>Hold 长键</b><span>hold.png</span></div>
+          <div class="skinSlotThumb" data-skin-pick="hold" title="点击选择图片"><span>未选择</span></div>
+          <div class="skinSlotBtns">
+            <button class="pluginMiniBtn" data-skin-pick="hold">选择图片</button>
+            <button class="pluginMiniBtn danger" data-skin-clear="hold">清除</button>
+          </div>
+        </div>
+        <div class="skinSlot" data-skin-slot="flick">
+          <div class="skinSlotHead"><b>Flick 划键</b><span>flick.png</span></div>
+          <div class="skinSlotThumb" data-skin-pick="flick" title="点击选择图片"><span>未选择</span></div>
+          <div class="skinSlotBtns">
+            <button class="pluginMiniBtn" data-skin-pick="flick">选择图片</button>
+            <button class="pluginMiniBtn danger" data-skin-clear="flick">清除</button>
+          </div>
+        </div>
+        <div class="skinSlot" data-skin-slot="drag">
+          <div class="skinSlotHead"><b>Drag 拖键</b><span>drag.png</span></div>
+          <div class="skinSlotThumb" data-skin-pick="drag" title="点击选择图片"><span>未选择</span></div>
+          <div class="skinSlotBtns">
+            <button class="pluginMiniBtn" data-skin-pick="drag">选择图片</button>
+            <button class="pluginMiniBtn danger" data-skin-clear="drag">清除</button>
+          </div>
+        </div>
+      </div>
+      <div class="skinMakerSubSection">
+        <div class="skinMakerSubTitle">双押样式（可选 · 不选则与普通样式相同）</div>
+        <div class="skinMakerSlots skinMakerSlotsMini">
+          <div class="skinSlot" data-skin-slot="click_mh">
+            <div class="skinSlotHead"><b>Tap 双押</b><span>click_mh.png</span></div>
+            <div class="skinSlotThumb" data-skin-pick="click_mh" title="点击选择图片"><span>同普通</span></div>
+            <div class="skinSlotBtns">
+              <button class="pluginMiniBtn" data-skin-pick="click_mh">选择图片</button>
+              <button class="pluginMiniBtn danger" data-skin-clear="click_mh">清除</button>
+            </div>
+          </div>
+          <div class="skinSlot" data-skin-slot="hold_mh">
+            <div class="skinSlotHead"><b>Hold 双押</b><span>hold_mh.png</span></div>
+            <div class="skinSlotThumb" data-skin-pick="hold_mh" title="点击选择图片"><span>同普通</span></div>
+            <div class="skinSlotBtns">
+              <button class="pluginMiniBtn" data-skin-pick="hold_mh">选择图片</button>
+              <button class="pluginMiniBtn danger" data-skin-clear="hold_mh">清除</button>
+            </div>
+          </div>
+          <div class="skinSlot" data-skin-slot="flick_mh">
+            <div class="skinSlotHead"><b>Flick 双押</b><span>flick_mh.png</span></div>
+            <div class="skinSlotThumb" data-skin-pick="flick_mh" title="点击选择图片"><span>同普通</span></div>
+            <div class="skinSlotBtns">
+              <button class="pluginMiniBtn" data-skin-pick="flick_mh">选择图片</button>
+              <button class="pluginMiniBtn danger" data-skin-clear="flick_mh">清除</button>
+            </div>
+          </div>
+          <div class="skinSlot" data-skin-slot="drag_mh">
+            <div class="skinSlotHead"><b>Drag 双押</b><span>drag_mh.png</span></div>
+            <div class="skinSlotThumb" data-skin-pick="drag_mh" title="点击选择图片"><span>同普通</span></div>
+            <div class="skinSlotBtns">
+              <button class="pluginMiniBtn" data-skin-pick="drag_mh">选择图片</button>
+              <button class="pluginMiniBtn danger" data-skin-clear="drag_mh">清除</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="skinMakerSubSection">
+        <div class="skinMakerSubTitle">打击特效与打击音效（可选 · 支持 .ogg / .mp3 / .wav，建议 44100Hz）</div>
+        <div class="skinFxRow">
+          <div class="skinSlot skinFxSlot" data-hitfx-slot>
+            <div class="skinSlotHead"><b>打击特效</b><span>hit_fx.png</span></div>
+            <div class="skinSlotThumb" data-hitfx-pick="hitfx" title="点击选择图片"><span>未选择（用默认）</span></div>
+            <div class="skinSlotBtns">
+              <button class="pluginMiniBtn" data-hitfx-pick="hitfx">选择图片</button>
+              <button class="pluginMiniBtn danger" data-hitfx-clear="hitfx">清除</button>
+            </div>
+          </div>
+          <div class="skinSfxGrid">
+            <div class="skinSfxRow"><div class="skinSfxName"><b>Tap 打击音效</b><span data-sfx-name="click">默认 click.ogg</span></div><div class="skinSfxBtns"><button class="pluginMiniBtn" data-sfx-pick="click">选择音频</button><button class="pluginMiniBtn" data-sfx-play="click">试听</button><button class="pluginMiniBtn danger" data-sfx-clear="click">清除</button></div></div>
+            <div class="skinSfxRow"><div class="skinSfxName"><b>Hold 打击音效</b><span data-sfx-name="hold">默认（回退 Tap；Phira 内沿用 Tap）</span></div><div class="skinSfxBtns"><button class="pluginMiniBtn" data-sfx-pick="hold">选择音频</button><button class="pluginMiniBtn" data-sfx-play="hold">试听</button><button class="pluginMiniBtn danger" data-sfx-clear="hold">清除</button></div></div>
+            <div class="skinSfxRow"><div class="skinSfxName"><b>Flick 打击音效</b><span data-sfx-name="flick">默认 flick.ogg</span></div><div class="skinSfxBtns"><button class="pluginMiniBtn" data-sfx-pick="flick">选择音频</button><button class="pluginMiniBtn" data-sfx-play="flick">试听</button><button class="pluginMiniBtn danger" data-sfx-clear="flick">清除</button></div></div>
+            <div class="skinSfxRow"><div class="skinSfxName"><b>Drag 打击音效</b><span data-sfx-name="drag">默认 drag.ogg</span></div><div class="skinSfxBtns"><button class="pluginMiniBtn" data-sfx-pick="drag">选择音频</button><button class="pluginMiniBtn" data-sfx-play="drag">试听</button><button class="pluginMiniBtn danger" data-sfx-clear="drag">清除</button></div></div>
+          </div>
+        </div>
+        <input id="skinMakerSfxInput" type="file" accept=".ogg,.mp3,.wav,audio/ogg,audio/mpeg,audio/wav" hidden>
+        <input id="skinMakerHitFxInput" type="file" accept="image/*" hidden>
+      </div>
+    </div>
+    <div class="skinMakerOptions">
+      <label class="skinMakerField"><span>皮肤名称</span><input id="skinMakerName" maxlength="24" placeholder="我的皮肤"></label>
+      <label class="skinMakerField"><span>图片填法</span>
+        <select id="skinMakerFit">
+          <option value="smart" selected>智能（横键自动平铺）</option>
+          <option value="contain">保持比例居中</option>
+          <option value="tile">平铺重复</option>
+          <option value="stretch">拉伸填满模板</option>
+        </select>
+      </label>
+    </div>
+    <div class="skinDraftPanel" id="skinDraftPanel" hidden>
+      <div class="skinDraftHead"><b>皮肤草稿箱</b><span>保存 / 恢复制作中的皮肤、双押样式、打击特效与音效</span><button class="pluginMiniBtn" id="skinDraftClose">收起</button></div>
+      <div class="skinDraftList" id="skinDraftList"></div>
+    </div>
+    <div class="skinMakerFoot">
+      <button class="btn ghost" id="skinMakerSaveDraft">保存皮肤草稿</button>
+      <button class="btn ghost" id="skinMakerDraftsBtn">皮肤草稿箱 <span id="skinMakerDraftCount">0</span></button>
+      <button class="btn ghost" id="skinMakerLoadCurrent">载入当前皮肤</button>
+      <button class="btn ghost" id="skinMakerClear">清空</button>
+      <button class="btn ghost" id="skinMakerExport">导出 Phira 资源包 ZIP</button>
+      <button class="btn primary" id="skinMakerApply">应用到软件</button>
+    </div>
+    <div class="tip skinMakerTip" id="skinMakerInfo">建议使用透明背景 PNG；图片会自动修剪透明边并放进标准模板（click 1000×100 / hold 989×2000 / flick 1000×210 / drag 1000×60）。双押样式不选时导出会自动复用普通样式；打击音效支持 OGG / MP3 / WAV（建议 44100Hz），导出时按原格式写入资源包（Phira 支持 ogg / wav / mp3），不选则使用默认音效。</div>
+  </div>
+</div>
+<div id="tourLayer" class="tourLayer" aria-hidden="true">
+  <svg id="tourSvg" class="tourSvg" width="100%" height="100%" aria-hidden="true">
+    <defs>
+      <mask id="tourMask" maskUnits="userSpaceOnUse">
+        <rect id="tourMaskFull" x="0" y="0" width="100%" height="100%" fill="#ffffff"></rect>
+        <rect id="tourMaskHole" x="0" y="0" width="0" height="0" rx="14" ry="14" fill="#000000"></rect>
+      </mask>
+    </defs>
+    <rect id="tourDim" x="0" y="0" width="100%" height="100%" fill="rgba(2,6,12,.79)" mask="url(#tourMask)"></rect>
+  </svg>
+  <div id="tourRing" class="tourRing"></div>
+  <div id="tourCard" class="tourCard" role="dialog" aria-label="新手教程">
+    <div class="tourCardHead">
+      <span class="tourStepBadge" id="tourStep">1 / 15</span>
+      <b id="tourTitle">新手教程</b>
+      <button id="tourSkip" class="tourSkip" aria-label="跳过教程">跳过</button>
+    </div>
+    <div class="tourCardText" id="tourText"></div>
+    <div class="tourCardTip" id="tourTip"></div>
+    <div class="tourModeChoice" id="tourModeChoice" hidden>
+      <button id="tourPickSimple" class="btn primary">使用精简模式</button>
+      <button id="tourPickFull" class="btn">使用完整模式</button>
+    </div>
+    <div class="tourCardFoot">
+      <button id="tourPrev" class="btn ghost">上一步</button>
+      <div class="tourDots" id="tourDots"></div>
+      <button id="tourNext" class="btn primary">下一步</button>
+    </div>
+    <div class="tourCardHint">键盘 ← → 切换步骤；之后可从左上角 ☰ →「新手教程」重播</div>
+  </div>
+</div>
+<div id="devFpsHud" class="devFpsHud hidden">FPS --</div>
+<div id="offsetCalModal" class="changelogMask" aria-hidden="true">
+  <div class="changelogCard offsetCalCard" role="dialog" aria-modal="true" aria-label="偏移校准">
+    <div class="changelogHead">
+      <div class="changelogTitle">偏移校准</div>
+      <button id="offsetCalClose" class="changelogClose" type="button">关闭</button>
+    </div>
+    <div class="offsetCalBody">
+      <div class="offsetCalValue" id="offsetCalVal">0 ms</div>
+      <div class="offsetCalSub">正数 = 声音比谱面拍点更晚；负数 = 声音更早。修改会同步写入谱面偏移。</div>
+      <div class="offsetCalSteps">
+        <button class="btn ghost" type="button" data-oc-step="-50">-50</button>
+        <button class="btn ghost" type="button" data-oc-step="-10">-10</button>
+        <button class="btn ghost" type="button" data-oc-step="-5">-5</button>
+        <button class="btn ghost" type="button" data-oc-step="-1">-1</button>
+        <button class="btn ghost" type="button" data-oc-step="1">+1</button>
+        <button class="btn ghost" type="button" data-oc-step="5">+5</button>
+        <button class="btn ghost" type="button" data-oc-step="10">+10</button>
+        <button class="btn ghost" type="button" data-oc-step="50">+50</button>
+      </div>
+      <input id="offsetCalSlider" class="offsetCalSlider" type="range" min="-500" max="500" step="1" value="0" aria-label="偏移毫秒">
+      <div class="offsetCalScale"><span>-500 ms</span><span>0</span><span>+500 ms</span></div>
+      <div class="offsetCalPlayRow">
+        <button class="btn primary" id="offsetCalPlay" type="button">试听 4 拍</button>
+        <button class="btn ghost" id="offsetCalStop" type="button">停止</button>
+        <button class="btn ghost" id="offsetCalReset" type="button">重置为 0</button>
+      </div>
+      <div class="offsetCalDots" id="offsetCalDots"><i></i><i></i><i></i><i></i></div>
+      <div class="tip" id="offsetCalPlayInfo">点「试听 4 拍」后，每拍会响一声提示音并点亮一个圆点；边听边用上方 ± 按钮或拖动条对齐音乐重拍。</div>
+      <div class="offsetTapBox">
+        <div class="offsetTapTitle">跟着音乐打拍（辅助测量）</div>
+        <button class="btn offsetTapBtn" id="offsetTapBtn" type="button">点这里打拍</button>
+        <div class="tip" id="offsetTapInfo">先点「试听 4 拍」，跟着重拍点 4~8 下，会算出建议偏移；Tap 可能包含你的反应延迟，建议再听一遍微调。</div>
+        <button class="btn ghost" id="offsetApplyTap" type="button" disabled>采用平均偏差</button>
+      </div>
+      <button class="btn primary offsetCalDone" id="offsetCalDone" type="button">完成</button>
+    </div>
+  </div>
+</div>
+<div id="tplPickerModal" class="changelogMask" aria-hidden="true">
+  <div class="changelogCard tplPickerCard" role="dialog" aria-modal="true" aria-label="选择模板">
+    <div class="changelogHead">
+      <div class="changelogTitle">选择模板</div>
+      <button id="tplPickerClose" class="changelogClose" type="button">关闭</button>
+    </div>
+    <div class="tplPickerBody">
+      <input id="tpSearch" class="tplSearch" type="search" placeholder="搜索模板 / 大类 / 小类…">
+      <div class="chipsLabel">大类</div>
+      <div class="chips" id="tpCatChips"></div>
+      <div class="chipsLabel">小类</div>
+      <div class="chips" id="tpSubChips"></div>
+      <div class="tplList" id="tpList" role="listbox" aria-label="模板列表"></div>
+      <div class="tplDetail" id="tpDetail">点击模板选中；支持搜索、大类、小类筛选。</div>
+      <div class="tip" id="tpModeTip">选择后点击底部按钮放置到播放头。</div>
+    </div>
+    <div class="tplPickerFoot">
+      <button class="btn ghost" id="tpSelectAll" type="button">全选</button>
+      <button class="btn ghost" id="tplPickerClear" type="button">清除选择</button>
+      <button class="btn primary" id="tplPickerApply" type="button">放到播放头</button>
+    </div>
+  </div>
+</div>
+<div id="fatherPickerModal" class="changelogMask" aria-hidden="true">
+  <div class="changelogCard tplPickerCard fatherPickerCard" role="dialog" aria-modal="true" aria-label="选择父判定线">
+    <div class="changelogHead">
+      <div class="changelogTitle">选择父判定线</div>
+      <button id="fatherPickerClose" class="changelogClose" type="button">关闭</button>
+    </div>
+    <div class="tplPickerBody">
+      <div class="tip" id="fatherPickerTip">父线会带动当前判定线一起运动；会形成循环的线不可选。</div>
+      <div class="fatherPickList" id="fatherPickerList"></div>
+    </div>
+    <div class="tplPickerFoot">
+      <button class="btn ghost" id="fatherPickerClear" type="button">解除父线（独立）</button>
+      <button class="btn ghost" id="fatherPickerCancel" type="button">取消</button>
+    </div>
+  </div>
+</div>
+<div id="fakeTplModal" class="changelogMask" aria-hidden="true">
+  <div class="changelogCard tplPickerCard" role="dialog" aria-modal="true" aria-label="选择假音符模板">
+    <div class="changelogHead">
+      <div class="changelogTitle">假音符模板库</div>
+      <button id="fakeTplClose" class="changelogClose" type="button">关闭</button>
+    </div>
+    <div class="tplPickerBody">
+      <input id="ftpSearch" class="tplSearch" type="search" placeholder="搜索假音符模板 / 大类 / 小类…">
+      <div class="chipsLabel">大类</div>
+      <div class="chips" id="ftpCatChips"></div>
+      <div class="tplList" id="ftpList" role="listbox" aria-label="假音符模板列表"></div>
+      <div class="tplDetail" id="ftpDetail">选择后点底部按钮使用；支持随机一套。</div>
+      <div class="tip" id="ftpModeTip">模板控制假音符的类型、偏移、散开范围、速度、大小与透明度；一键生成也会沿用。</div>
+    </div>
+    <div class="tplPickerFoot">
+      <button class="btn ghost" id="fakeTplRandom2" type="button">随机一套</button>
+      <button class="btn ghost" id="fakeTplModalClear" type="button">清除</button>
+      <button class="btn primary" id="fakeTplApply" type="button">使用此模板</button>
+    </div>
+  </div>
+</div>
+<div id="iosSaveModal" class="iosSaveMask" aria-hidden="true">
+  <div class="iosSaveCard" role="dialog" aria-modal="true" aria-label="保存文件">
+    <div class="iosSaveIcon">↓</div>
+    <div class="iosSaveTitle">文件已生成</div>
+    <div class="iosSaveName" id="iosSaveName"></div>
+    <div class="iosSaveMeta" id="iosSaveMeta"></div>
+    <div class="iosSaveTip" id="iosSaveTip">iPhone / iPad 请点下面按钮保存到系统「文件」App，或调起系统分享面板另存 / 发送。</div>
+    <a id="iosSaveLink" class="btn primary iosSaveBtn" href="#" download>保存到「文件」</a>
+    <button id="iosShareBtn" class="btn iosSaveBtn" type="button">系统分享 / 另存为</button>
+    <button id="iosSaveClose" class="btn ghost iosSaveBtn" type="button">关闭</button>
+  </div>
+</div>
+<div id="toast" class="hidden"></div>
+
+<input id="audioInput" type="file" accept="audio/*,.mp3,.ogg,.wav,.m4a,.flac,.aac" hidden>
+<input id="imgInput" type="file" accept="image/*" hidden>
+<input id="videoInput" type="file" accept="video/mp4,video/webm" hidden>
+<input id="importInput" type="file" hidden>
+<input id="skinInput" type="file" accept=".zip,application/zip,application/x-zip-compressed" hidden>
+<input id="skinMakerInput" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+
+<script src="chart.js"></script>
+<script src="official_lib.js?v=4.4.0"></script>
+<script src="official_stock.js?v=4.4.0"></script>
+<script src="plugins_lib.js?v=4.4.0"></script>
+<script src="ogg_encoder.js?v=4.4.0"></script>
+<script src="template_lib.js?v=4.4.0"></script>
+<script src="rpen_tools.js?v=4.4.0"></script>
+<script src="app.js?v=4.4.0"></script>
+</body>
+</html>
